@@ -1,0 +1,11 @@
+.gate{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;overflow:auto;padding:20px}
+.gate-card{margin:auto;max-width:440px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 26px}
+.gate-card .go{width:100%;margin:6px 0 12px}.gate-card .go:disabled{opacity:.55}
+.gate-s{margin:0;color:var(--muted);font-size:14px}
+body.gated{overflow:hidden}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 8px 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;grid-column:1/-1}
+.acct img{width:26px;height:26px;border-radius:50%}
+.acct span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct button{font-size:14px;padding:4px 12px;min-height:44px}
+.acct-s{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+.acct-s[data-s=readonly],.acct-s[data-s=err]{color:var(--bad)}

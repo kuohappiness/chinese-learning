@@ -1,0 +1,10 @@
+# 國文學習網
+
+| 路徑 | 內容 |
+|---|---|
+| `junior/` | 國中版（二上第 7 到 10 課） |
+| `firestore-chinese.rules` | 要加進 Firestore 的一段規則。Firebase 專案和其他網站共用，只能加這一段，不要整份覆蓋 |
+
+用 Google 帳號登入，練習紀錄存在 Firestore `chineseRecords/{uid}`，只有本人能讀寫。
+
+手寫辨識使用的資料集採 CC BY-NC-SA 4.0，僅供非商業使用，來源標示在網頁的「給家長」。標準筆畫資料的授權見 `junior/ARPHICPL.txt`。課文內容的著作權屬於原出版社及作者，僅供學生個人學習使用。

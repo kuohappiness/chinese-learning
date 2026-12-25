@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>國文學習網 基礎版</title>
+<meta name="claude:search" content="國中國文基礎題的學習網頁，可放入多課內容。左邊是目錄，中間一次只看一個字或一題，步驟是看字、認得、寫字、會用、讀懂課文。有字形比較、注音四選一、手寫國字判斷、到期複習、錯題本和家長頁。版面乾淨，青綠色調。也可稱為國字注音練習、生字手寫測驗。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 版面與公民、地理學習網一致：左邊目錄，中間學習區；一次只放一小塊內容 */
+:root{--bg:#f3f6f5;--surface:#fff;--surface-2:#e8efee;--line:#cfdcda;--ink:#1c2a33;--muted:#56666d;--accent:#0c7485;--on:#fff;--accent-soft:#d6eef1;--part:#b8481f;--ok:#2e7d4f;--ok-soft:#dcf1e3;--bad:#b83a3a;--bad-soft:#f8e0e0;--hl:#fff2b3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131b20;--surface:#1a252b;--surface-2:#22313a;--line:#3a4d58;--ink:#e4ecef;--muted:#a5b7bf;--accent:#4cc3d4;--on:#0d2025;--accent-soft:#173a42;--part:#f08c64;--ok:#6fcf97;--ok-soft:#173826;--bad:#f08080;--bad-soft:#442222;--hl:#4a4320;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#131b20;--surface:#1a252b;--surface-2:#22313a;--line:#3a4d58;--ink:#e4ecef;--muted:#a5b7bf;--accent:#4cc3d4;--on:#0d2025;--accent-soft:#173a42;--part:#f08c64;--ok:#6fcf97;--ok-soft:#173826;--bad:#f08080;--bad-soft:#442222;--hl:#4a4320;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.kai,h1,h2,.brand{font-family:"Iansui","BiauKai","DFKai-SB","Noto Sans TC",serif}
+h1{font-size:32px;line-height:1.35;margin:0 0 4px}h2{font-size:24px;line-height:1.4;margin:0 0 10px}p{margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-height:46px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 18px}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+#map{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-size:23px;font-weight:700;padding:0 8px;line-height:1.4}.brand small{display:block;font:400 13px/1.6 "Noto Sans TC",sans-serif;color:var(--muted)}
+#map h4{font-size:13px;color:var(--muted);font-weight:500;margin:12px 8px 2px}
+#map a{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:16px;min-height:40px;line-height:1.5}
+#map a:hover{background:var(--surface-2)}#map a.on{background:var(--accent-soft);font-weight:700}
+#map small{font-size:13px;color:var(--muted);font-weight:400}#map small.ok{color:var(--ok);font-weight:700}
+#menu{display:none}
+main{padding:28px clamp(16px,4vw,48px) 80px}
+#view{max-width:760px}
+.lede{color:var(--muted)}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:0 0 18px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.steps button{border-radius:999px;padding:4px 18px;min-height:44px;background:var(--surface-2);border-color:transparent;color:var(--muted)}
+.steps button.done{color:var(--ok);background:var(--ok-soft)}.steps button.on{background:var(--accent);color:var(--on);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.end{justify-content:space-between;margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chips button{font-size:26px;line-height:1.2;padding:6px 14px;min-width:54px}.chips button.on{border-color:var(--accent);background:var(--accent-soft)}
+.one{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;align-items:center}
+.one .ch{font-size:170px;line-height:1.1;text-align:center}.one .zy{font-size:30px;line-height:1.4;color:var(--accent)}
+.one .w{font-size:28px;line-height:1.4}
+.one p{margin:8px 0 0}
+.part{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:26px;margin-top:4px}.part span{background:var(--surface-2);border-radius:8px;padding:2px 12px}.part .p{color:var(--part);font-weight:700}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;text-align:left;font-weight:400}th{color:var(--muted);font-size:14px}td.c{font-size:30px;line-height:1.3}td.p{color:var(--part);font-size:24px}
+.cnt{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);margin-bottom:14px}.cnt i{flex:1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}.cnt i b{display:block;height:100%;background:var(--accent)}
+.ask{font-weight:500;margin:0 0 4px}
+.big{font-size:clamp(36px,7vw,52px);line-height:1.4;margin:0 0 18px}.big em,.sent em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent)}
+.sent{font-size:22px;line-height:1.75;margin:4px 0 18px}
+#ops{display:grid;gap:10px}#ops.n{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#ops.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ops button{text-align:left;padding:11px 16px;font-size:18px}#ops.n button{text-align:center;font-size:30px;line-height:1.4}
+#ops .right{border-color:var(--ok);background:var(--ok-soft)}#ops .bad{border-color:var(--bad);background:var(--bad-soft);opacity:.75}
+.fb{margin-top:16px;border-radius:10px;padding:14px 18px;background:var(--hl)}.fb.ok{background:var(--ok-soft)}.fb b{display:block}.fb p{margin:2px 0 0}.more{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}.ex{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;margin-top:6px}.ex i{font-style:normal;font-size:14px;line-height:2.1;color:var(--muted)}.ex u{text-decoration:none;font-weight:700}.ex>span{min-width:0}.fb .row{margin-top:12px}
+#pad{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:12px}
+#pad canvas,.model{width:min(320px,100%);aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--accent);touch-action:none;display:block}
+#pad canvas{cursor:crosshair}.model{display:grid;place-items:center;color:#1c2a33;font-size:240px;line-height:1;border-color:var(--line);touch-action:auto}
+summary{cursor:pointer;font-weight:500;padding:8px 0}
+.brand select{font:15px/1.5 "Noto Sans TC",sans-serif;width:100%;min-height:44px;margin-top:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:4px 8px}
+.link{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:var(--muted);padding:8px 0}
+.src{font-size:13px;color:var(--muted);margin-top:30px}
+@media(max-width:900px){.app{display:block}#map{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}#menu{display:block;float:right;min-height:44px}#map .in{display:none;clear:both}#map.open .in{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px;padding-top:8px}#map h4{grid-column:1/-1;margin:10px 8px 0}main{padding-top:20px}}
+@media(max-width:560px){.steps{gap:6px}.steps button{padding:4px 12px;font-size:16px}.block{padding:18px 16px}.one{grid-template-columns:minmax(0,1fr);gap:6px}.one .ch{font-size:120px;text-align:left}#ops.n button{font-size:25px;padding:8px 4px}.model{font-size:200px}}
+</style><link rel="stylesheet" href="google.css"></head><body>
+<div class="app"><nav id="map" aria-label="目錄"></nav><main><div id="view" aria-live="polite"></div></main></div>
+<script>const LESSONS=[]</script>
+<!-- 每一課一個檔案，加新課就多一行 -->
+<script>window.SITE={"id": "junior", "label": "國中國文", "keys": ["gw-base-v1"], "scripts": ["lessons/2a07.js", "lessons/2a08.js", "lessons/2a09.js", "lessons/2a10.js", "hw-model.js", "hw-strokes.js", "hw-check.js", "hw.js", "app.js"]}</script>
+<script src="config.js"></script><script src="google.js"></script>
+</body></html>
