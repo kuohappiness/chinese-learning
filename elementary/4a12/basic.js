@@ -67,7 +67,7 @@ const V = {
     <div class="block"><h2>排排看</h2><p>${UI.order}${done ? '你已經排對過了，可以再試一次。' : ''}</p><button class="go" data-start="o">開始排順序</button></div>`;
   },
   read() {
-    return `<h1>想一想</h1><p class="lede">打開課本第十二課，邊看課文邊作答。</p>${[0, 1].map(h => `<div class="block"><h2>${UI.half[h]}</h2><p>已答對 ${READ.slice(h * 5, h * 5 + 5).filter((_, k) => rec('r' + (h * 5 + k)).ok).length} / 5。</p><button class="${h ? '' : 'go'}" data-start="r" data-g="${h}">做 5 題</button></div>`).join('')}`;
+    return `<h1>想一想</h1><p class="lede">打開課本${UI.grade.slice(2)}，邊看課文邊作答。</p>${[0, 1].map(h => `<div class="block"><h2>${UI.half[h]}</h2><p>已答對 ${READ.slice(h * 5, h * 5 + 5).filter((_, k) => rec('r' + (h * 5 + k)).ok).length} / 5。</p><button class="${h ? '' : 'go'}" data-start="r" data-g="${h}">做 5 題</button></div>`).join('')}`;
   },
   review() { const d = due(); return `<h1>到期複習</h1><p class="lede">寫對的字，隔 1、3、7 天會再出現一次。</p><div class="block">${d.length ? `<h2>今天有 ${d.length} 個字</h2><button class="go" data-start="v">複習 ${Math.min(5, d.length)} 個字</button>` : '<h2>今天沒有要複習的字</h2><p style="margin:0">先去學新的字吧。</p>'}</div>`; },
   wrong() { const w = wrong(); return `<h1>錯題本</h1><p class="lede">答錯過的字。在這裡寫對，就會拿掉。</p><div class="block">${w.length ? `<table><tbody>${w.slice(0, 8).map(c => `<tr><td class="c kai">${c}</td><td class="nb">${IT[c].zy}</td><td>${IT[c].word}</td></tr>`).join('')}</tbody></table><button class="go" data-start="w" style="margin-top:16px">練 ${Math.min(5, w.length)} 個字</button>` : '<p style="margin:0">目前沒有錯題。</p>'}</div>`; },
