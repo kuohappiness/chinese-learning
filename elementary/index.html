@@ -6,16 +6,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="5a12/theme.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="google.css">
 <style>
-.home{max-width:760px;margin:0 auto}
+body{background:color-mix(in srgb,var(--hl) 22%,var(--bg))}
+.home{max-width:960px;margin:0 auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;margin-top:20px}
+.home .block{padding:0;margin:0;border-radius:24px;overflow:hidden}.home .block img{display:block;width:100%;aspect-ratio:800/320;object-fit:cover}.home .in{padding:18px 24px 24px}
 .home .mu{margin:0}.btn{display:inline-flex;align-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 24px;text-decoration:none;color:var(--ink)}.btn:hover{border-color:var(--accent)}.btn.go{color:var(--on)}
 #acct .acct{margin:0 0 24px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
 </style>
 </head><body>
-<main class="home"><div id="acct"></div><h1>國語學習網</h1><p class="lede">選一課開始。基礎版練生字和課文，進階版練閱讀和寫作。</p>
+<main class="home"><div id="acct"></div><h1>今天想學哪一課？</h1><p class="lede">想練生字、讀懂課文，選基礎版。想多讀文章、寫句子，選進階版。</p>
+<div class="cards">
 <!-- 加新課時多一個區塊 -->
-<section class="block"><p class="mu">四上第十二課</p><h2>寧靜的音樂會</h2><p>深海裡的歌聲，和一場安靜的音樂會。</p><div class="row"><a class="btn go" href="4a12/basic.html">基礎版</a><a class="btn" href="4a12/adv.html">進階版</a></div></section>
-<section class="block"><p class="mu">五上第十二課</p><h2>藍色連身裙</h2><p>一件新裙子，讓一條街慢慢變乾淨。</p><div class="row"><a class="btn go" href="5a12/basic.html">基礎版</a><a class="btn" href="5a12/adv.html">進階版</a></div></section>
+<section class="block"><img src="4a12/cover.svg" alt=""><div class="in"><p class="mu">四上第十二課</p><h2>寧靜的音樂會</h2><p>深海裡的歌聲，和一場安靜的音樂會。</p><div class="row"><a class="btn go" href="4a12/basic.html">基礎版</a><a class="btn" href="4a12/adv.html">進階版</a></div></div></section>
+<section class="block"><img src="5a12/cover.svg" alt=""><div class="in"><p class="mu">五上第十二課</p><h2>藍色連身裙</h2><p>一件新裙子，讓一條街慢慢變乾淨。</p><div class="row"><a class="btn go" href="5a12/basic.html">基礎版</a><a class="btn" href="5a12/adv.html">進階版</a></div></div></section>
+</div>
 </main>
-<script>window.SITE={"id": "elementary", "label": "國小國語", "keys": ["gy*"], "scripts": []}</script>
+<script>window.SITE={"id": "elementary", "cover": "5a12/cover.svg", "label": "國小國語", "keys": ["gy*"], "scripts": []}</script>
 <script src="config.js"></script><script src="google.js"></script>
 </body></html>

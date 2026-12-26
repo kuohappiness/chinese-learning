@@ -3,6 +3,7 @@
    學習網的程式不用改：登入後才載入 SITE.scripts，再接上它的 window.GW。
    SITE.keys 是學習網用到的 localStorage 名稱。換帳號時，前一個人的紀錄收在 chinese-{版本}-acct-{uid}。
    SITE.links 是目錄下方的連結；選課頁沒有學習紀錄（沒有 window.GW），帳號放在 #acct。
+   SITE.cover 是登入畫面的插圖，由各課 scene.js 畫出後存成 cover.svg。
    SITE.id 是版本（junior 國中、elementary 國小）：兩版的紀錄在同一份文件裡分開放，不會混在一起。 */
 (function(){
   const V='10.12.2', base=window.FIREBASE_SDK||`https://www.gstatic.com/firebasejs/${V}/`, SITE=window.SITE;
@@ -13,14 +14,14 @@
   let user=null,ready=false,err=null,auth,A,started=false;
 
   /* ---------- 登入畫面 ---------- */
-  const btn=el('button',{type:'button',className:'go',disabled:true,textContent:'用 Google 登入'}),status=el('p',{className:'gate-s'});
+  const btn=el('button',{type:'button',className:'go',disabled:true,textContent:'用 Google 帳號進來'}),status=el('p',{className:'gate-s'});
   status.setAttribute('role','status');
-  const gate=el('section',{className:'gate',id:'gate'},el('div',{className:'gate-card'},
-    el('p',{className:'gate-s',textContent:SITE.label}),el('h1',{textContent:'國語學習網'}),
-    el('p',{textContent:'請先用 Google 帳號登入。練習紀錄會存在你的帳號，換平板或電腦也能接著學。'}),btn,status));
+  const gate=el('section',{className:'gate',id:'gate'},el('div',{className:'gate-card'},el('img',{src:SITE.cover,alt:''}),el('div',{className:'gate-in'},
+    el('p',{className:'gate-s',textContent:SITE.label}),el('h1',{textContent:'嗨，一起來學國語'}),
+    el('p',{textContent:'練過的字、答對的題目，我都會幫你記住。下次換平板或電腦，也能接著學。'}),btn,status)));
   document.body.append(gate);
   const render=msg=>{gate.hidden=!!user;document.body.classList.toggle('gated',!user);btn.disabled=!ready;
-    status.textContent=msg||(err?`登入服務載入失敗（${err}），請重新整理頁面再試一次。`:ready?'只會用到你的名字和大頭貼，紀錄只有你自己看得到。':'正在連線登入服務…')};
+    status.textContent=msg||(err?`登入服務載入失敗（${err}），請重新整理頁面再試一次。`:ready?'第一次來，可以請爸爸、媽媽或老師幫忙按。紀錄只有你自己看得到。':'正在開門，請等一下…')};
 
   /* ---------- 目錄裡的帳號與存檔狀態 ---------- */
   const TXT={wait:'正在讀取紀錄…',cloud:'紀錄已存到你的帳號',readonly:'帳號還不能存紀錄，先存在這台裝置',err:'雲端暫時連不上，先存在這台裝置'};
@@ -32,7 +33,7 @@
     if(/^https:\/\//.test(user.photoURL||''))box.append(el('img',{src:user.photoURL,alt:'',referrerPolicy:'no-referrer'}));
     const out=el('button',{type:'button',textContent:'登出'});out.onclick=async e=>{e.stopPropagation();out.disabled=true;
       await Promise.race([last(),new Promise(r=>setTimeout(r,4000))]);try{await A.signOut(auth)}catch{out.disabled=false}};
-    box.append(el('span',{textContent:user.displayName||user.email||'已登入'}),out);if(SITE.scripts.length)box.append(pill);place()}
+    box.append(el('span',{textContent:'嗨，'+(user.displayName||user.email||'你來了')}),out);if(SITE.scripts.length)box.append(pill);place()}
 
   /* ---------- 存檔：每題取較新的一筆，兩台裝置不會互相蓋掉 ---------- */
   function mergeDoc(id,a,b){if(!a||!b)return a||b;if(id=='meta')return(b.t||0)>(a.t||0)?b:a;

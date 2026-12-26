@@ -1,6 +1,7 @@
-.gate{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;overflow:auto;padding:20px}
-.gate-card{margin:auto;max-width:440px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 26px}
-.gate-card .go{width:100%;margin:6px 0 12px}.gate-card .go:disabled{opacity:.55}
+.gate{position:fixed;inset:0;z-index:200;background:color-mix(in srgb,var(--hl) 22%,var(--bg));display:flex;overflow:auto;padding:20px}
+.gate-card{margin:auto;max-width:500px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.gate-card img{display:block;width:100%;aspect-ratio:800/320;object-fit:cover}.gate-in{padding:22px 28px 26px}.gate-card h1{font-size:32px;margin:2px 0 8px}
+.gate-card .go{width:100%;min-height:56px;font-size:20px;border-radius:16px;margin:6px 0 12px}.gate-card .go:disabled{opacity:.55}
 .gate-s{margin:0;color:var(--muted);font-size:14px}
 body.gated{overflow:hidden}
 .acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 8px 0;padding-top:12px;border-top:1px solid var(--nav-dim);font-size:14px;grid-column:1/-1}
