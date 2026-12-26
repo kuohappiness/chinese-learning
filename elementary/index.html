@@ -7,19 +7,36 @@
 <link rel="stylesheet" href="5a12/theme.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="google.css">
 <style>
 body{background:color-mix(in srgb,var(--hl) 22%,var(--bg))}
-.home{max-width:960px;margin:0 auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;margin-top:20px}
+.home{max-width:960px;margin:0 auto}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:20px;margin-top:20px}
 .home .block{padding:0;margin:0;border-radius:24px;overflow:hidden}.home .block img{display:block;width:100%;aspect-ratio:800/320;object-fit:cover}.home .in{padding:18px 24px 24px}
 .home .mu{margin:0}.btn{display:inline-flex;align-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 24px;text-decoration:none;color:var(--ink)}.btn:hover{border-color:var(--accent)}.btn.go{color:var(--on)}
+.grade{color:inherit;text-decoration:none}.grade:hover{border-color:var(--accent)}.grade h2{font-size:34px;margin:0}.grade p{margin:0;color:var(--muted)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:none}.back:hover{text-decoration:underline}
 #acct .acct{margin:0 0 24px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
 </style>
 </head><body>
-<main class="home"><div id="acct"></div><h1>今天想學哪一課？</h1><p class="lede">想練生字、讀懂課文，選基礎版。想多讀文章、寫句子，選進階版。</p>
-<div class="cards">
-<!-- 加新課時多一個區塊 -->
-<section class="block"><img src="4a12/cover.svg" alt=""><div class="in"><p class="mu">四上第十二課</p><h2>寧靜的音樂會</h2><p>深海裡的歌聲，和一場安靜的音樂會。</p><div class="row"><a class="btn go" href="4a12/basic.html">基礎版</a><a class="btn" href="4a12/adv.html">進階版</a></div></div></section>
-<section class="block"><img src="5a12/cover.svg" alt=""><div class="in"><p class="mu">五上第十二課</p><h2>藍色連身裙</h2><p>一件新裙子，讓一條街慢慢變乾淨。</p><div class="row"><a class="btn go" href="5a12/basic.html">基礎版</a><a class="btn" href="5a12/adv.html">進階版</a></div></div></section>
-</div>
-</main>
+<main class="home"><div id="acct"></div><div id="home"></div></main>
+<script>
+{
+// 加新課：在這裡加一行，順序就是畫面上的順序。id 是資料夾名稱，第一個數字是年級。
+const LESSONS = [
+  { id: '4a12', no: '四上第十二課', title: '寧靜的音樂會', intro: '深海裡的歌聲，和一場安靜的音樂會。' },
+  { id: '5a12', no: '五上第十二課', title: '藍色連身裙', intro: '一件新裙子，讓一條街慢慢變乾淨。' }
+];
+// cover 是年級卡片用哪一課的插圖；soon 是還沒做好的課的說明，做好就刪掉
+const GRADES = [{ g: '4', name: '四年級', cover: '4a12', soon: '四上第六課到第十一課正在準備，很快就來。' }, { g: '5', name: '五年級', cover: '5a12' }];
+const of = g => LESSONS.filter(l => l.id[0] === g), home = document.querySelector('#home');
+const show = () => {
+  const now = GRADES.find(x => x.g === location.hash.slice(1));
+  home.innerHTML = now ? `<a class="back" href="#">‹ 換年級</a><h1>${now.name}，今天想學哪一課？</h1><p class="lede">想練生字、讀懂課文，選基礎版。想多讀文章、寫句子，選進階版。</p>
+  <div class="cards">${of(now.g).map(l => `<section class="block"><img src="${l.id}/cover.svg" alt=""><div class="in"><p class="mu">${l.no}</p><h2>${l.title}</h2><p>${l.intro}</p><div class="row"><a class="btn go" href="${l.id}/basic.html">基礎版</a><a class="btn" href="${l.id}/adv.html">進階版</a></div></div></section>`).join('')}</div>${now.soon ? `<p class="lede" style="margin-top:20px">${now.soon}</p>` : ''}`
+  : `<h1>你是幾年級？</h1><p class="lede">選好年級，再挑一課開始。</p>
+  <div class="cards">${GRADES.map(x => `<a class="block grade" href="#${x.g}"><img src="${x.cover}/cover.svg" alt=""><div class="in"><h2>${x.name}</h2><p>現在有 ${of(x.g).length} 課</p></div></a>`).join('')}</div>`;
+  scrollTo(0, 0);
+};
+addEventListener('hashchange', show); show();
+}
+</script>
 <script>window.SITE={"id": "elementary", "cover": "5a12/cover.svg", "label": "國小國語", "keys": ["gy*"], "scripts": []}</script>
 <script src="config.js"></script><script src="google.js"></script>
 </body></html>
