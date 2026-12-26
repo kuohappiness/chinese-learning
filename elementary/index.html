@@ -27,11 +27,13 @@ const LESSONS = [
   { id: '4a07', no: '四上第七課', title: '松鼠先生的麵包', intro: '麵包一直烤焦怎麼辦？看松鼠先生怎麼找到成功的滋味。' },
   { id: '4a08', no: '四上第八課', title: '平凡的大俠', intro: '大雨中，誰送來一把紅傘？認識一位平凡的大俠。' },
   { id: '4a09', no: '四上第九課', title: '王子折箭', intro: '四位王子吵不停，國王請他們折箭，要教他們什麼呢？' },
+  { id: '4a10', no: '四上第十課', title: '海中的熱帶雨林', intro: '海裡也有熱帶雨林？認識珊瑚礁，一起保護它。' },
+  { id: '4a11', no: '四上第十一課', title: '美食島', intro: '海上出現一座美食島，為什麼動物卻喊救命？' },
   { id: '4a12', no: '四上第十二課', title: '寧靜的音樂會', intro: '深海裡的歌聲，和一場安靜的音樂會。' },
   { id: '5a12', no: '五上第十二課', title: '藍色連身裙', intro: '一件新裙子，讓一條街慢慢變乾淨。' }
 ];
 // cover 是年級卡片用哪一課的插圖；soon 是還沒做好的課的說明，做好就刪掉
-const GRADES = [{ g: '4', name: '四年級', cover: '4a12', soon: '四上第十課和第十一課正在準備，很快就來。' }, { g: '5', name: '五年級', cover: '5a12' }];
+const GRADES = [{ g: '4', name: '四年級', cover: '4a12' }, { g: '5', name: '五年級', cover: '5a12' }];
 const of = g => LESSONS.filter(l => l.id[0] === g), home = document.querySelector('#home');
 const show = () => {
   const now = GRADES.find(x => x.g === location.hash.slice(1));
