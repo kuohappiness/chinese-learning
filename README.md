@@ -6,6 +6,8 @@
 | `elementary/` | 國小版。`index.html` 是選課頁，每課一個資料夾（`4a12` 四上第 12 課、`5a12` 五上第 12 課），裡面有 `basic.html` 基礎版和 `adv.html` 進階版 |
 | `firestore-chinese.rules` | 要加進 Firestore 的一段規則。Firebase 專案和其他網站共用，只能加這一段，不要整份覆蓋 |
 
+分頁小圖示：國中版「文」在 `junior/icon/`，國小版「語」在 `elementary/icon/`。國小版新增課程頁面時，`<head>` 要一起放那三行圖示連結。
+
 用 Google 帳號登入，練習紀錄存在 Firestore `chineseRecords/{uid}`，只有本人能讀寫。
 
 手寫辨識使用的資料集採 CC BY-NC-SA 4.0，僅供非商業使用，來源標示在網頁的「給家長」。標準筆畫資料的授權見 `junior/ARPHICPL.txt`。課文內容的著作權屬於原出版社及作者，僅供學生個人學習使用。
