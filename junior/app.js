@@ -146,7 +146,7 @@ parent(){
   return`<h1>給家長</h1><p class="lede">${L.book}${L.no}〈${L.title}〉</p>
 <div class="block"><h2>各組進度</h2><table><thead><tr><th>主題</th>${[1,2,3].map(l=>`<th>${STEP[l]}</th>`).join('')}</tr></thead><tbody>${L.groups.map(g=>`<tr><td>${g.name}</td>${[1,2,3].map(l=>`<td>${lids(g,l).length?`${done(g,l)}/${lids(g,l).length}`:'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <div class="block"><h2>對照${x.name}</h2><p>國字注音 ${x.words} 題，已答對 ${L.ids.filter(known).length} 題，其中 ${L.ids.filter(k=>rec(k).box>0).length} 題隔天仍記得。</p><p style="margin:0">綜合題 ${x.read} 題，自編同類題已答對 ${readOk(L.rids)} 題。這是練習紀錄，不保證考試分數。</p></div>
-<div class="block"><h2>系統做不到的事</h2><p>手寫能分辨寫的是哪個字，也會指出漏掉的一筆，但大約每三個漏筆會放過一個。多一橫抓不到，請偶爾一起跟標準字比一比。</p>${no.length?`<p>這幾個字還不能自動判斷，要自己對照：${no.join('、')}。</p>`:''}<p>注音在這裡用選的，考卷上要自己寫。考前請他把不熟的注音寫一次。</p><p style="margin:0">筆跡只在這台裝置上判斷，不會傳出去，也不會儲存。</p></div>
+<div class="block"><h2>系統做不到的事</h2><p>手寫能分辨寫的是哪個字，也會指出漏掉的一筆，但大約每三個漏筆會放過一個。多寫的筆畫大多會提醒，但只多一小橫有時抓不到，請偶爾一起跟標準字比一比。</p>${no.length?`<p>這幾個字還不能自動判斷，要自己對照：${no.join('、')}。</p>`:''}<p>注音在這裡用選的，考卷上要自己寫。考前請他把不熟的注音寫一次。</p><p style="margin:0">筆跡只在這台裝置上判斷，不會傳出去，也不會儲存。</p></div>
 <div class="block"><h2>重新開始</h2><div class="row"><button id="rs">清除這一課的進度</button><button id="rs2" hidden>確定清除</button></div></div>
 <p class="src">手寫辨識以 AI.FREE Team「Traditional Chinese Handwriting Dataset」訓練，授權 CC BY-NC-SA 4.0，僅供非商業使用。標準筆畫改作自 Hanzi Writer Data（Arphic Public License，<a href="ARPHICPL.txt">授權全文</a>）。</p>`}
 };
@@ -199,7 +199,7 @@ const miss1=k=>{$('.model')?.remove();$('#pad').insertAdjacentHTML('beforeend','
     x.strokeStyle='#c8321f';x.lineWidth=26;x.lineCap=x.lineJoin='round';x.beginPath();
     for(let i=0;i<A[k].length;i+=2)x.lineTo(L+h+(A[k][i]-a)/(b-a)*(W-2*h),U+h+(A[k][i+1]-e)/(f-e)*(H-2*h));x.stroke()};
   draw();document.fonts?.load('450px "Iansui"',ch).then(draw).catch(()=>{})};
-const same=j=>j.n<j.all?`你寫了 ${j.n} 筆，標準是 ${j.all} 筆。可能是連筆，也可能少一筆。`:'再跟標準字比一比，有沒有多一橫。';
+const same=j=>j.n<j.all?`你寫了 ${j.n} 筆，標準是 ${j.all} 筆。可能是連筆，也可能少一筆。`:j.n>j.all?`你寫了 ${j.n} 筆，標準是 ${j.all} 筆。看看有沒有多寫。`:'再跟標準字比一比，有沒有多一橫。';
 const model=()=>{$('.model.miss')?.remove();if(!$('.model'))$('#pad').insertAdjacentHTML('beforeend',`<div class="model kai" aria-label="標準字">${T.it.ch}</div>`)};
 const lockPad=()=>{T.lock=true;$('#wc').hidden=true;model()};
 
@@ -230,15 +230,16 @@ const tryWrite=()=>{if(!T.st.length)return note(false,'先寫寫看','寫錯沒�
   if(T.ghost){$('#wc').hidden=true;T.lock=true;return note(true,'描好了','等一下不看提示，再寫一次。',NEXT)}
   // 模型沒學過的字：放標準字，自己對照
   if(!HW.has(it.ch)){lockPad();return note(false,'跟標準字比一比',it.hint,free?`<button class="go" data-look="${look}">再寫一次</button>`:'<button class="go" data-same="1">一樣</button><button data-same="0">不一樣</button>')}
-  let j=HW.judge(T.st,it.ch);if(j.r=='miss'&&T.had)j={...j,r:'ok',n:j.all};
+  let j=HW.judge(T.st,it.ch);if((j.r=='miss'||j.r=='extra')&&T.had)j={...j,r:'ok'};
   if(j.r=='miss'&&(free||T.tries<1)){if(!free)T.tries++;miss1(j.k);return note(false,'差一點，少了一筆','標準字紅色的那一筆，你的字裡好像沒有。補上去，再按「寫好了」。','<button data-had>我有寫這一筆</button>')}
+  if(j.r=='extra'&&(free||T.tries<1)){if(!free)T.tries++;model();$('.model').classList.add('miss');return note(false,'差一點，好像多寫了',`${j.n>j.all?`標準是 ${j.all} 筆，你寫了 ${j.n} 筆。`:''}跟旁邊的標準字比一比，找出多出來的部分。擦掉再寫一次。`,'<button data-had>我沒有多寫</button>')}
   const like=`這個字比較像「${j.c}」`;
   if(free){lockPad();return note(j.r=='ok',j.r=='ok'?`認得，這是「${it.ch}」`:j.r=='other'?like:'看不出來是哪個字',j.r=='ok'?same(j):j.r=='other'?it.hint:'寫大一點，一筆一筆寫清楚。',`<button class="go" data-look="${look}">再寫一次</button>`)}
   if(j.r=='ok'){lockPad();const ok=!T.tries;settle(ok);
     return note(true,ok?`寫對了，這是「${it.ch}」`:'這次對了，等一下再寫一次',same(j)+info(it),NEXT+(ok?'<button data-self>有地方不一樣</button>':'')+sayBtn(it))}
   if(j.r=='unsure'&&!T.un){T.un=1;return note(false,'看不清楚','寫大一點，一筆一筆分開寫。可以擦掉重寫。')}
   if(++T.tries<2)return note(false,j.r=='other'?like:'還是看不出來是哪個字',`${it.hint}擦掉再寫一次。`);
-  lockPad();if(j.r=='miss')miss1(j.k);note(false,(j.r=='other'?like+'，':j.r=='miss'?'還是少一筆，':'')+`答案是「${it.ch}」`,info(it),TRACE+'<button data-fine>我寫的沒錯</button>')};
+  lockPad();if(j.r=='miss')miss1(j.k);note(false,(j.r=='other'?like+'，':j.r=='miss'?'還是少一筆，':j.r=='extra'?'還是多寫了，':'')+`答案是「${it.ch}」`,info(it),TRACE+'<button data-fine>我寫的沒錯</button>')};
 const advance=()=>{hush();R.i++;show()};
 const finish=()=>{const u=[...new Set(R.ok)];if(!R.fin){R.fin=1;setMeta({rounds:rounds()+1,day:day()})}
   map();const g=R.g!=null&&R.m!='r'?G(R.g):null,l=+R.m,more=g&&!passed(g,l),rest=rounds()>=REST,to=g&&(more?l:steps(g).find(x=>x>l)||0);
