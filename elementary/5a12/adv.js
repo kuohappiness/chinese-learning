@@ -1,20 +1,21 @@
 {
-/* 字詞：17 個生字用寫的，13 個形近字用選的 */
+/* 字詞：生字用寫的，形近字用選的 */
+const UI = LESSON.ui;
 const W = {};
 LESSON.groups.forEach(g => g.items.forEach(a => { W[a[0]] = { ch: a[0], zy: a[1], total: a[4], word: a[5], mean: a[6], hint: a[7], sent: a[8], pen: true }; }));
 EXTRA.forEach(a => { W[a[0]] = { ch: a[0], zy: a[1], word: a[2], mean: a[3], hint: a[4], sent: a[5], cx: [...a[6]] }; });
 const WN = Object.keys(W), Q = {}, SET = id => SETS.find(s => s.id === id);
 SETS.forEach(s => s.q.forEach(q => { Q[q.id] = { ...q, set: s }; }));
 const SK = ['字形字音', '字詞運用', '句型修辭', '課文理解', '找證據', '文言文', '比較'];
-const store = makeStore('gy5a-l12-adv-v1', () => { if (!R && !document.querySelector('textarea')) render(); else map(); });
+const store = makeStore(UI.key + '-adv-v1', () => { if (!R && !document.querySelector('textarea')) render(); else map(); });
 const rec = store.get, seen = store.has, good = k => rec(k).ok === 1, bad = k => rec(k).ok === 0;
-let lv = 'a'; try { lv = localStorage.getItem('gy5a-l12-adv-lv') === 'c' ? 'c' : 'a'; } catch {}
-const setLv = v => { lv = v; try { localStorage.setItem('gy5a-l12-adv-lv', v); } catch {} };
+let lv = 'a'; try { lv = localStorage.getItem(UI.key + '-adv-lv') === 'c' ? 'c' : 'a'; } catch {}
+const setLv = v => { lv = v; try { localStorage.setItem(UI.key + '-adv-lv', v); } catch {} };
 let R = null, T = null, open = false;
 const route = () => location.hash.slice(1) || 'home';
 const tested = () => WN.filter(c => seen('k' + c)), need = () => WN.filter(c => bad('k' + c)), missed = () => Object.keys(Q).filter(k => bad(k) && Q[k].set.lv === lv);
 const cnt = s => s.q.filter(q => good(q.id)).length, wrote = () => WRITE.filter(w => rec(w.id).text).length;
-/* 街道：已經做過的單元越多越整潔 */
+/* 插圖：做過的單元越多，來賓越多 */
 const units = () => [tested().length === WN.length, ...SETS.map(s => s.q.every(q => seen(q.id))), wrote() === WRITE.length];
 const stage = () => { const u = units(), n = u.filter(Boolean).length; return n === u.length ? 5 : Math.min(4, Math.floor(n / 2)); };
 
@@ -23,7 +24,7 @@ const link = (h, t, sm = '', ok) => `<a href="#${h}" class="${route() === h ? 'o
 const setLink = s => link(s.id, s.name, `${cnt(s)}/${s.q.length}`, cnt(s) === s.q.length);
 const map = () => {
   const a = lv === 'a', c = SETS.filter(s => s.lv === lv), m = missed().length + (a ? need().length : 0), g = WN.filter(x => good('k' + x)).length;
-  $('#map').innerHTML = `<button id="menu" aria-expanded="${open}">目錄</button><div class="brand">國語學習網<small>進階版　五上第十二課</small></div>
+  $('#map').innerHTML = `<button id="menu" aria-expanded="${open}">目錄</button><div class="brand">國語學習網<small>進階版　${UI.grade}</small></div>
   <div class="lv" role="group" aria-label="路線"><button data-lv="a" aria-pressed="${a}">一般</button><button data-lv="c" aria-pressed="${!a}">挑戰</button></div><div class="in">
   ${link('home', '開始')}${a ? `<h4>字詞</h4>${link('words', '先測再學', `${g}/${WN.length}`, g === WN.length)}${c.slice(0, 2).map(setLink).join('')}<h4>閱讀</h4>${c.slice(2).map(setLink).join('')}` : `<h4>句子</h4>${setLink(c[0])}<h4>閱讀</h4>${c.slice(1, 4).map(setLink).join('')}<h4>綜合</h4>${setLink(c[4])}`}
   <h4>寫作</h4>${link('compose', '寫句子', `${wrote()}/${WRITE.length}`, wrote() === WRITE.length)}<h4>整理</h4>${link('miss', '錯題', m ? m + ' 題' : '')}${link('record', '學習紀錄')}</div>`;
@@ -33,7 +34,7 @@ const card = (h, p, b) => `<div class="block"><h2>${h}</h2><p>${p}</p>${b}</div>
 const V = {
   home() {
     const a = lv === 'a', list = SETS.filter(s => s.lv === lv), nx = list.find(s => s.q.some(q => !seen(q.id))), left = WN.length - tested().length, n = units().filter(Boolean).length;
-    return `${klinStreet(stage())}<p class="cap">完成 ${n} / ${units().length} 個單元。做得越多，克林街會越整潔。</p>
+    return `${lessonScene(stage())}<p class="cap">完成 ${n} / ${units().length} 個單元。${UI.grow}</p>
     <h1>${a ? '一般' : '挑戰'}</h1><p class="lede">${a ? '先測出不會的，只學那些。再練習從文章裡找證據。' : '第一次答錯，先自己回去找，需要時再看提示。'}</p>
     ${a && left ? card('先測再學', tested().length ? `${WN.length} 個字詞，還有 ${left} 個沒測。` : `這一課的生字和形近字共 ${WN.length} 個，一次測 10 個，會的就不用再學。`, '<button class="go" data-start="words">測 ' + Math.min(10, left) + ' 個</button>') : ''}
     ${nx ? card(nx.name, nx.lede, `<button class="${a && left ? '' : 'go'}" data-open="${nx.id}">打開</button>`) : card('這條路線都做過了', `可以回頭練錯題，或${a ? '換到「挑戰」' : '去寫句子'}。`, '<button class="go" data-open="miss">看錯題</button>')}
@@ -56,7 +57,7 @@ const V = {
   record() {
     const all = Object.values(Q);
     return `<h1>學習紀錄</h1><p class="lede">看哪一種能力比較弱。只算第一次就答對的題目。</p><div class="block"><table><thead><tr><th>能力</th><th class="r">做過</th><th class="r">答對</th></tr></thead><tbody><tr><td>字詞（先測再學）</td><td class="r">${tested().length} / ${WN.length}</td><td class="r">${WN.filter(c => good('k' + c)).length}</td></tr>${SK.map(s => { const q = all.filter(x => x.s === s); return `<tr><td>${s}</td><td class="r">${q.filter(x => seen(x.id)).length} / ${q.length}</td><td class="r">${q.filter(x => good(x.id)).length}</td></tr>`; }).join('')}</tbody></table></div>
-    <div class="block"><h2>給家長和老師</h2><p>生字、形近字、成語和句型依老師提供的翰林版五上教材。短文和題目是自編的，文言名句是古籍原文。課文全文沒有放進來，請搭配課本使用。</p><p style="margin:0">寫字會檢查筆順，寫錯兩筆以內算會了。寫句子不會自動評分，請陪他看看檢查重點。</p></div>
+    <div class="block"><h2>給家長和老師</h2><p>生字、形近字、成語和句型依老師提供的${UI.book}。短文和題目是自編的，文言名句是古籍原文。課文全文沒有放進來，請搭配課本使用。</p><p style="margin:0">寫字會檢查筆順，寫錯兩筆以內算會了。寫句子不會自動評分，請陪他看看檢查重點。</p></div>
     <div class="block"><h2>重新開始</h2><div class="row"><button id="rs">清除所有紀錄</button><button id="rs2" hidden>確定清除</button></div></div>
     <p class="src">筆順資料：中華民國教育部《<a href="https://stroke-order.learningweb.moe.edu.tw/">國字標準字體筆順學習網</a>》，授權 <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/tw/">CC BY-NC-ND 3.0 TW</a>，僅供非商業使用。筆順檢查使用 <a href="https://hanziwriter.org/">Hanzi Writer</a>（MIT）。</p>`;
   }

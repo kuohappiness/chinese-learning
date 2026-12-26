@@ -1,5 +1,5 @@
 // 克林街插圖：n 從 0 到 5，學得越多，街道變得越整潔。順序和課文情節相同。
-function klinStreet(n) {
+function lessonScene(n) {
   const on = (k, a, b = '') => n >= k ? a : b;
   const sky = ['#cbc2b0', '#c6ccc9', '#b9d3dd', '#a9d9ea', '#96dbf4', '#86d8f8'][n];
   const house = (x, w, h, wall, roof, door, fixed) => `<g transform="translate(${x} ${232 - h})">
