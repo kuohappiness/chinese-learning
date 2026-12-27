@@ -2,7 +2,8 @@
 
 | 路徑 | 內容 |
 |---|---|
-| `junior/` | 國中版（二上第 7 到 10 課） |
+| `junior/` | 國中版 基礎版（二上第 7 到 10 課） |
+| `junior/adv/` | 國中版 進階版（一般、挑戰）。手寫辨識的 hw 檔共用上一層的，兩版要一起更新 |
 | `elementary/` | 國小版。`index.html` 是選課頁，每課一個資料夾（`4a12` 四上第 12 課、`5a12` 五上第 12 課），裡面有 `basic.html` 基礎版和 `adv.html` 進階版 |
 | `firestore-chinese.rules` | 要加進 Firestore 的一段規則。Firebase 專案和其他網站共用，只能加這一段，不要整份覆蓋 |
 

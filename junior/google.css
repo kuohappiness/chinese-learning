@@ -7,5 +7,6 @@ body.gated{overflow:hidden}
 .acct img{width:26px;height:26px;border-radius:50%}
 .acct span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct button{font-size:14px;padding:4px 12px;min-height:44px}
+#map a.other{color:var(--accent);border:1px solid var(--line);justify-content:center;margin:8px 0 4px;grid-column:1/-1}
 .acct-s{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
 .acct-s[data-s=readonly],.acct-s[data-s=err]{color:var(--bad)}

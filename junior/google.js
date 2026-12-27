@@ -2,7 +2,8 @@
    做法比照公民、地理學習網：先登入才看得到內容，紀錄存在 Firestore chineseRecords/{uid}，只有本人能讀寫。
    學習網的程式不用改：登入後才載入 SITE.scripts，再接上它的 window.GW。
    SITE.keys 是學習網用到的 localStorage 名稱。換帳號時，前一個人的紀錄收在 chinese-{版本}-acct-{uid}。
-   SITE.id 是版本（junior 國中、elementary 國小）：兩版的紀錄在同一份文件裡分開放，不會混在一起。 */
+   SITE.id 是版本（junior 國中基礎版、junior-adv 國中進階版、elementary 國小）：各版的紀錄在同一份文件裡分開放，不會混在一起。
+   SITE.link（可省略）是目錄最上面連到另一版的連結 {href,text}。 */
 (function(){
   const V='10.12.2', base=window.FIREBASE_SDK||`https://www.gstatic.com/firebasejs/${V}/`, SITE=window.SITE;
   const OWN=`chinese-${SITE.id}-owner`,ACC=`chinese-${SITE.id}-acct-`;
@@ -24,8 +25,10 @@
   /* ---------- 目錄裡的帳號與存檔狀態 ---------- */
   const TXT={wait:'正在讀取紀錄…',cloud:'紀錄已存到你的帳號',readonly:'帳號還不能存紀錄，先存在這台裝置',err:'雲端暫時連不上，先存在這台裝置'};
   const pill=el('p',{className:'acct-s'}),box=el('div',{className:'acct'});
+  // 另一版的連結；學習網會攔下目錄裡的連結當成換頁，所以不讓點擊往上傳
+  const other=SITE.link&&el('a',{href:SITE.link.href,className:'other',textContent:SITE.link.text,onclick:e=>e.stopPropagation()});
   const sync=m=>{pill.textContent=TXT[m];pill.dataset.s=m};
-  const place=()=>{const m=document.querySelector('#map'),to=m&&(m.querySelector('.in')||m);if(user&&to&&!to.contains(box))to.append(box)};
+  const place=()=>{const m=document.querySelector('#map'),to=m&&(m.querySelector('.in')||m);if(user&&to&&!to.contains(box))to.append(box);if(user&&to&&other&&!to.contains(other))to.prepend(other)};
   function account(){box.replaceChildren();
     if(/^https:\/\//.test(user.photoURL||''))box.append(el('img',{src:user.photoURL,alt:'',referrerPolicy:'no-referrer'}));
     const out=el('button',{type:'button',textContent:'登出'});out.onclick=async e=>{e.stopPropagation();out.disabled=true;

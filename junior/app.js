@@ -6,12 +6,13 @@ const ROUND=5,REST=3,GAP=[1,3,7]; // 一回題數、幾回後提醒休息、複�
 const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const day=()=>{const d=new Date;return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 
-/* ---- 課程：每個字的代號是「課/題號」，讀懂題是「課/r題序」 ---- */
+/* ---- 課程：每個字的代號是「課/題號」，讀懂題是「課/r題序」，詞語加強是「課/m題序」 ---- */
 const IT={},RD={};
 for(const L of LESSONS){
   for(const g of L.groups){g.ids=g.items.map(i=>{const k=L.id+'/'+i.n;IT[k]={...i,k};return k})}
   L.ids=L.groups.flatMap(g=>g.ids);
   L.rids=L.read.q.map((q,i)=>{const k=L.id+'/r'+i;RD[k]=q;return k});
+  L.more=MORE[L.id];L.mids=(L.more?.q||[]).map((q,i)=>{const k=L.id+'/m'+i;RD[k]=q;return k});
 }
 const ALL=Object.keys(IT);
 
@@ -94,7 +95,7 @@ const map=()=>{const L=LS(),d=due().length,w=wrong().length,r=readOk(L.rids),nam
   $('#map').innerHTML=`<button id="menu" aria-expanded="${mapOpen}">目錄</button>
 <div class="brand">國文學習網<small>${L.book}${LESSONS.length>1?'':name(L)}</small>${LESSONS.length>1?`<select id="lesson" aria-label="選課">${LESSONS.map(l=>`<option value="${l.id}" ${l==L?'selected':''}>${name(l)}</option>`).join('')}</select>`:''}</div>
 <div class="in">${link('today','今天')}<h4>學字</h4>${L.groups.map(g=>{const n=g.ids.filter(known).length,a=g.ids.length;return link('g-'+g.id,g.name,`${n}/${a}`,n==a)}).join('')}
-<h4>讀懂</h4>${link('read',L.read.name,`${r}/${L.rids.length}`,r==L.rids.length)}
+<h4>讀懂</h4>${link('read',L.read.name,`${r}/${L.rids.length}`,r==L.rids.length)}${L.more?link('more','詞語加強',`${readOk(L.mids)}/${L.mids.length}`,readOk(L.mids)==L.mids.length):''}
 <h4>複習</h4>${link('review','到期複習',d?d+' 個字':'')}${link('wrong','錯題本',w?w+' 個字':'')}${link('write','手寫練習')}${link('parent','給家長')}</div>`;
   $('#map').classList.toggle('open',mapOpen)};
 const stepbar=(g,on)=>`<div class="steps">${[0,...steps(g)].map(l=>{const ok=l&&passed(g,l);
@@ -106,6 +107,10 @@ const one=it=>`<div class="one"><div class="ch kai">${it.ch}</div><div><div clas
 <div class="more">${line('例句',sample(it))}${line('記法',it.hint)}</div>${sayBtn(it)?`<div class="row" style="margin-top:14px">${sayBtn(it)}</div>`:''}`;
 const compare=g=>{const a=g.ids.map(k=>IT[k]),p=a.some(i=>i.part);
   return`<table><thead><tr><th>字</th>${p?'<th>不同的部分</th>':''}<th>讀音</th><th>詞</th></tr></thead><tbody>${a.map(i=>`<tr><td class="c kai">${i.ch}</td>${p?`<td class="p kai">${i.part?.[0]||'–'}</td>`:''}<td>${i.zy}</td><td>${i.word}</td></tr>`).join('')}</tbody></table>`};
+
+// 一組 5 題；還沒全對的第一組用主要按鈕
+const setList=(sets,ks,m)=>{const of=h=>ks.slice(h*ROUND,h*ROUND+ROUND),first=sets.findIndex((x,h)=>readOk(of(h))<of(h).length);
+  return sets.map((x,h)=>{const a=of(h);return`<div class="block"><h2>${x.name}</h2><p>${x.note}已答對 ${readOk(a)} / ${a.length}。</p><button class="${h==first?'go':''}" data-start="${m}" data-g="${h}">做 ${a.length} 題</button></div>`}).join('')};
 
 /* ---- 各頁 ---- */
 const V={
@@ -133,7 +138,8 @@ read(){
   return`<h1>${r.name}</h1><p class="lede">${r.tip}</p>
 <div class="steps">${[...r.stages.map(x=>x.name),'練習'].map((t,k)=>`<button data-look="${k}" class="${k==i?'on':''}">${t}</button>`).join('')}</div>
 ${s?`<div class="block"><h2>${s.name}</h2><p>${s.say}</p><p>課文這樣寫：</p><p class="kai" style="font-size:28px;margin:0">「${s.quote}」</p></div><div class="row end"><span></span><button class="go" data-look="${i+1}">${i<n-1?'下一段':'去練習'}</button></div>`
-:r.sets.map((x,h)=>{const a=ks.slice(h*ROUND,h*ROUND+ROUND);return`<div class="block"><h2>${x.name}</h2><p>${x.note}已答對 ${readOk(a)} / ${a.length}。</p><button class="${h?'':'go'}" data-start="r" data-g="${h}">做 ${a.length} 題</button></div>`}).join('')}`},
+:setList(r.sets,ks,'r')}`},
+more(){const L=LS();return L.more?`<h1>詞語加強</h1><p class="lede">課文的詞、成語，和考卷常考的題型。</p>${setList(L.more.sets,L.mids,'m')}`:V.today()},
 review(){const d=due().length;
   return`<h1>到期複習</h1><p class="lede">答對的字，隔 ${GAP.join('、')} 天會再出現。</p><div class="block">${d?`<h2>今天有 ${d} 個字</h2><button class="go" data-start="v">複習 ${Math.min(ROUND,d)} 題</button>`:'<h2>今天沒有要複習的字</h2><p style="margin:0">先去學新的字吧。</p>'}</div>`},
 wrong(){const w=wrong();
@@ -145,7 +151,7 @@ parent(){
   const L=LS(),x=L.exam,no=L.ids.map(k=>IT[k]).filter(i=>i.type=='w'&&!HW.has(i.ch)).map(i=>i.ch);
   return`<h1>給家長</h1><p class="lede">${L.book}${L.no}〈${L.title}〉</p>
 <div class="block"><h2>各組進度</h2><table><thead><tr><th>主題</th>${[1,2,3].map(l=>`<th>${STEP[l]}</th>`).join('')}</tr></thead><tbody>${L.groups.map(g=>`<tr><td>${g.name}</td>${[1,2,3].map(l=>`<td>${lids(g,l).length?`${done(g,l)}/${lids(g,l).length}`:'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-<div class="block"><h2>對照${x.name}</h2><p>國字注音 ${x.words} 題，已答對 ${L.ids.filter(known).length} 題，其中 ${L.ids.filter(k=>rec(k).box>0).length} 題隔天仍記得。</p><p style="margin:0">綜合題 ${x.read} 題，自編同類題已答對 ${readOk(L.rids)} 題。這是練習紀錄，不保證考試分數。</p></div>
+<div class="block"><h2>對照${x.name}</h2><p>國字注音 ${x.words} 題，已答對 ${L.ids.filter(known).length} 題，其中 ${L.ids.filter(k=>rec(k).box>0).length} 題隔天仍記得。</p><p style="margin:0">綜合題 ${x.read} 題，自編同類題已答對 ${readOk(L.rids)} 題。${L.more?`詞語加強 ${L.mids.length} 題，已答對 ${readOk(L.mids)} 題。`:''}這是練習紀錄，不保證考試分數。</p></div>
 <div class="block"><h2>系統做不到的事</h2><p>手寫能分辨寫的是哪個字，也會指出漏掉的一筆，但大約每三個漏筆會放過一個。多寫的筆畫大多會提醒，但只多一小橫有時抓不到，請偶爾一起跟標準字比一比。</p>${no.length?`<p>這幾個字還不能自動判斷，要自己對照：${no.join('、')}。</p>`:''}<p>注音在這裡用選的，考卷上要自己寫。考前請他把不熟的注音寫一次。</p><p style="margin:0">筆跡只在這台裝置上判斷，不會傳出去，也不會儲存。</p></div>
 <div class="block"><h2>重新開始</h2><div class="row"><button id="rs">清除這一課的進度</button><button id="rs2" hidden>確定清除</button></div></div>
 <p class="src">手寫辨識以 AI.FREE Team「Traditional Chinese Handwriting Dataset」訓練，授權 CC BY-NC-SA 4.0，僅供非商業使用。標準筆畫改作自 Hanzi Writer Data（Arphic Public License，<a href="ARPHICPL.txt">授權全文</a>）。</p>`}
@@ -155,22 +161,23 @@ const render=()=>{R=null;T=null;map();const r=route(),id=r.startsWith('g-')&&r.s
   $('#view').innerHTML=id&&G(id)?V.g(id):(r!='g'&&V[r]||V.today)();
   if(r=='write'){T={it:freeChar()};pad(false)}};
 
-/* ---- 練習：m＝1 認得、2 寫字、3 會用、r 讀懂、v 複習、w 錯題、d 先試 5 題 ---- */
+/* ---- 練習：m＝1 認得、2 寫字、3 會用、r 讀懂、m 詞語加強、v 複習、w 錯題、d 先試 5 題 ---- */
 const start=(m,g)=>{m=String(m);let q;
-  if(m=='r')q=LS().rids.slice(g*ROUND,g*ROUND+ROUND);
+  if(m=='r'||m=='m')q=(m=='r'?LS().rids:LS().mids).slice(g*ROUND,g*ROUND+ROUND);
   else if(m=='v')q=shuf(due());
   else if(m=='w')q=wrong();
   else if(m=='d')q=LS().groups.map((x,i)=>x.ids[i%x.ids.length]);
   else{const ids=lids(G(g),+m);q=[...shuf(ids.filter(k=>!rec(k)['l'+m])),...shuf(ids.filter(k=>rec(k)['l'+m]))]}
   q=q.slice(0,ROUND);R={m,g,q:q.map(k=>({k})),i:0,ok:[],n:q.length};show()};
 const show=()=>{mapOpen=false;map();scrollTo(0,0);R.i<R.q.length?ask():finish()};
+const quiz=()=>R.m=='r'||R.m=='m'; // 讀懂和詞語加強都是文字選擇題
 const kind=it=>R.m=='3'?'use':it.type=='z'?'pz':R.m=='1'||R.m=='d'?'pc':'wr';
 const choice=(o,right,cols,kai)=>{T.right=right;return`<div id="ops" class="${cols?'n':''} ${cols==2?'two':''} ${kai?'kai':''}" style="--n:${o.length}">${shuf(o).map(x=>`<button data-op="${x}">${x}</button>`).join('')}</div>`};
 // 注音選項：正解、易混讀音，不足 4 個時補同音不同調
 const four=it=>{const o=[it.zy,...it.zx].slice(0,4),b=it.zy.replace(/[ˊˇˋ˙]/g,'');for(const t of shuf(['','ˊ','ˇ','ˋ']))if(o.length<4&&!o.includes(b+t))o.push(b+t);return o};
-const ask=()=>{const{k,again}=R.q[R.i];T={k,tries:0,un:0};const g=R.g!=null&&R.m!='r'?G(R.g):null;let h;
-  const head=g?`<h1>${g.name}</h1>${stepbar(g,+R.m)}`:`<h1>${{r:LS().read.name,v:'到期複習',w:'錯題本',d:'先試 5 題'}[R.m]}</h1>`;
-  if(R.m=='r'){const x=T.r=RD[k];T.step=0;h=`<p class="sent">${x.q}</p>${choice(x.o,x.o[0])}`}
+const ask=()=>{const{k,again}=R.q[R.i];T={k,tries:0,un:0};const g=R.g!=null&&!quiz()?G(R.g):null;let h;
+  const head=g?`<h1>${g.name}</h1>${stepbar(g,+R.m)}`:`<h1>${{r:LS().read.name,m:'詞語加強',v:'到期複習',w:'錯題本',d:'先試 5 題'}[R.m]}</h1>`;
+  if(quiz()){const x=T.r=RD[k];T.step=0;h=`<p class="sent">${x.q}</p>${choice(x.o,x.o[0])}`}
   else{const it=T.it=IT[k],kd=T.kd=kind(it);
     if(kd=='pz')h=`<p class="ask">「${it.ch}」怎麼唸？</p><p class="big kai">${mark(it,it.ch)}</p>${choice(four(it),it.zy,2)}`;
     if(kd=='pc')h=`<p class="ask">「${it.zy}」在這裡是哪個字？</p><p class="big kai">${mark(it,it.zy)}</p>${choice([it.ch,...it.cx].slice(0,4),it.ch,1,1)}`;
@@ -207,7 +214,7 @@ const lockPad=()=>{T.lock=true;$('#wc').hidden=true;model()};
 const NEXT='<button class="go" data-next>下一題</button>';
 const note=(ok,h,p,btn)=>{$('#f').innerHTML=`<div class="fb ${ok?'ok':''}"><b>${h}</b>${p?`<p>${p}</p>`:''}${btn?`<div class="row">${btn}</div>`:''}</div>`;$('.fb').scrollIntoView({block:'nearest'})};
 const settle=ok=>{T.done=true;const{k}=T,o=R.q[R.i],r=rec(k),miss=(r.miss||0)+1;
-  if(R.m=='r')put(k,ok?{ok:1}:{miss});
+  if(quiz())put(k,ok?{ok:1}:{miss});
   else if(!ok)put(k,{miss,bad:1,...(known(k)?{box:0,due:day()+GAP[0]}:{})});
   else{const u={},had=known(k),review=R.m=='v'||R.m=='w';
     u['l'+(review?(T.it.type=='z'?1:2):R.m=='d'?1:R.m)]=1;
@@ -242,8 +249,8 @@ const tryWrite=()=>{if(!T.st.length)return note(false,'先寫寫看','寫錯沒�
   lockPad();if(j.r=='miss')miss1(j.k);note(false,(j.r=='other'?like+'，':j.r=='miss'?'還是少一筆，':j.r=='extra'?'還是多寫了，':'')+`答案是「${it.ch}」`,info(it),TRACE+'<button data-fine>我寫的沒錯</button>')};
 const advance=()=>{hush();R.i++;show()};
 const finish=()=>{const u=[...new Set(R.ok)];if(!R.fin){R.fin=1;setMeta({rounds:rounds()+1,day:day()})}
-  map();const g=R.g!=null&&R.m!='r'?G(R.g):null,l=+R.m,more=g&&!passed(g,l),rest=rounds()>=REST,to=g&&(more?l:steps(g).find(x=>x>l)||0);
-  $('#view').innerHTML=`<h1>這一回做完了</h1><div class="block"><p style="font-size:24px;margin:0">${R.n} 題，答對 ${u.length} 題。</p>${R.m!='r'&&u.length?`<p class="kai" style="font-size:26px;margin:8px 0 0">${u.map(k=>R.m=='3'?IT[k].word:IT[k].ch).join('　')}</p>`:''}${R.m=='3'&&u.length?'<p style="margin:14px 0 0">挑一個詞，用自己的話說一句給旁邊的人聽。</p>':''}</div>${rest?`<p>今天已經做了 ${rounds()} 回，可以休息了。</p>`:''}
+  map();const g=R.g!=null&&!quiz()?G(R.g):null,l=+R.m,more=g&&!passed(g,l),rest=rounds()>=REST,to=g&&(more?l:steps(g).find(x=>x>l)||0);
+  $('#view').innerHTML=`<h1>這一回做完了</h1><div class="block"><p style="font-size:24px;margin:0">${R.n} 題，答對 ${u.length} 題。</p>${!quiz()&&u.length?`<p class="kai" style="font-size:26px;margin:8px 0 0">${u.map(k=>R.m=='3'?IT[k].word:IT[k].ch).join('　')}</p>`:''}${R.m=='3'&&u.length?'<p style="margin:14px 0 0">挑一個詞，用自己的話說一句給旁邊的人聽。</p>':''}</div>${rest?`<p>今天已經做了 ${rounds()} 回，可以休息了。</p>`:''}
 <div class="row">${to?`<button class="${rest?'':'go'}" data-start="${to}" data-g="${g.id}">${more?'把剩下的字做完':`下一步：${STEP[to]}`}</button>`:''}<button class="${rest||!to?'go':''}" data-home>回到今天</button></div>`};
 
 /* ---- 事件 ---- */
