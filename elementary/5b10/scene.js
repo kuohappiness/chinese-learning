@@ -21,7 +21,7 @@ function lessonScene(n) {
   const sky = at(['#4a4668', '#6d678c'], ['#d9cfe6', '#f3eee6'], ['#f0dcb8', '#fbf1dc'], ['#e6d3b8', '#f7ecd9'], ['#d5cbe8', '#f4eff9'], ['#b9c8dc', '#f2e6d2']);
   const per = (x, y, s, f, o) => man(x, y, s, Object.assign({ robe: 0, shirt: f }, o));
   const holmes = (x, y, s, o) => man(x, y, s, Object.assign({ shirt: '#5b4a8a', pants: '#3f3a55', hair: '#2b2530' }, o)) + g(x, y, s, l('M0-88l5 5-5 1', '#d9a67c', 3) + p('M-16-74L0-56l16-18-4-4-12 10-12-10z', '#fff'));
-  const hat = (x, y, s) => g(x, y, s, p('M-22-98q2-22 22-22t22 22q12 2 14 8h-72q2-6 14-8z', '#8a6a42') + l('M0-120v22M-20-104h40', '#6b5030', 2) + c(0, -121, 3, '#6b5030'));
+  const hat = (x, y, s) => g(x, y - 9 * s, s, p('M-22-98q2-22 22-22t22 22q12 2 14 8h-72q2-6 14-8z', '#8a6a42') + l('M0-120v22M-20-104h40', '#6b5030', 2) + c(0, -121, 3, '#6b5030'));
   const watson = (x, y, s, o) => man(x, y, s, Object.assign({ shirt: '#a8621a', pants: '#5a4a3a', hair: '#7a5636', skin: '#d9a67a' }, o)) + g(x, y, s, p('M-8-84q8-5 16 0-8 5-16 0z', '#7a5636'));
   const fk = (x, y, s, f) => g(x, y, s, p('M-7-50h14v18l16 28q2 6-6 6h-34q-8 0-6-6l16-28z', '#e6f3f8') + p('M-13-20h26l9 16q2 4-4 4h-36q-6 0-4-4z', f) + r(-9, -54, 18, 5, '#b9cbd6', 2));
   const tube = (x, y, f) => g(x, y, 1, r(-5, -40, 10, 40, '#e6f3f8', 5) + r(-5, -22, 10, 22, f, 5));
