@@ -14,6 +14,7 @@ body{background:color-mix(in srgb,var(--hl) 22%,var(--bg))}
 .home .block{padding:0;margin:0;border-radius:24px;overflow:hidden}.home .block img{display:block;width:100%;aspect-ratio:800/320;object-fit:cover}.home .in{padding:18px 24px 24px}
 .home .mu{margin:0}.btn{display:inline-flex;align-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 24px;text-decoration:none;color:var(--ink)}.btn:hover{border-color:var(--accent)}.btn.go{color:var(--on)}
 .grade{color:inherit;text-decoration:none}.grade:hover{border-color:var(--accent)}.grade h2{font-size:34px;margin:0}.grade p{margin:0;color:var(--muted)}
+.term{margin:32px 0 0;font-size:26px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:none}.back:hover{text-decoration:underline}
 #acct .acct{margin:0 0 24px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
 </style>
@@ -35,6 +36,18 @@ const LESSONS = [
   { id: '4a10', no: '四上第十課', title: '海中的熱帶雨林', intro: '海裡也有熱帶雨林？認識珊瑚礁，一起保護它。' },
   { id: '4a11', no: '四上第十一課', title: '美食島', intro: '海上出現一座美食島，為什麼動物卻喊救命？' },
   { id: '4a12', no: '四上第十二課', title: '寧靜的音樂會', intro: '深海裡的歌聲，和一場安靜的音樂會。' },
+  { id: '4b01', no: '四下第一課', title: '稻間鴨', intro: '稻田裡的小鴨子，是農夫最棒的幫手！' },
+  { id: '4b02', no: '四下第二課', title: '綠色魔法學校', intro: '不用開冷氣也涼涼的？去看一棟會呼吸的房子。' },
+  { id: '4b03', no: '四下第三課', title: '石虎兄妹', intro: '哥哥不見了！石虎妹妹要怎麼找到牠？' },
+  { id: '4b04', no: '四下第四課', title: '阿里棒棒', intro: '飛魚為什麼會飛來？跟著達悟族人一起出海。' },
+  { id: '4b05', no: '四下第五課', title: '快樂兒童日', intro: '鯉魚為什麼飛上天？看看別的國家怎麼過兒童節。' },
+  { id: '4b06', no: '四下第六課', title: '阿公的祕密', intro: '桐花落下時，阿公說出藏在心裡的祕密。' },
+  { id: '4b07', no: '四下第七課', title: '棒球英雄夢', intro: '總是坐在板凳上的人，也能當英雄嗎？' },
+  { id: '4b08', no: '四下第八課', title: '夢幻全壘打', intro: '打出全壘打，祖母卻拿著菜梗追過來！' },
+  { id: '4b09', no: '四下第九課', title: '單車遊日月潭', intro: '騎上單車，去看架在湖面上的車道。' },
+  { id: '4b10', no: '四下第十課', title: '孫悟空三借芭蕉扇', intro: '火焰山擋住了路，孫悟空有什麼好辦法？' },
+  { id: '4b11', no: '四下第十一課', title: '最後一片葉子', intro: '風雨過後，為什麼還有一片葉子沒有掉？' },
+  { id: '4b12', no: '四下第十二課', title: '閱讀課', intro: '你幫助過別人嗎？一起來說、來想、來寫。' },
   { id: '5a01', no: '五上第一課', title: '你我之間', intro: '鉛筆和原子筆、刺蝟和氣球，不一樣的朋友要怎麼相處？' },
   { id: '5a02', no: '五上第二課', title: '風起，大家都在', intro: '你看過有顏色的風嗎？聽聽三十支直笛一起吹的聲音。' },
   { id: '5a03', no: '五上第三課', title: '廉頗與藺相如', intro: '將軍很生氣，大臣卻一直躲著他。他真的害怕嗎？' },
@@ -50,11 +63,13 @@ const LESSONS = [
 ];
 // cover 是年級卡片用哪一課的插圖；soon 是還沒做好的課的說明，做好就刪掉
 const GRADES = [{ g: '4', name: '四年級', cover: '4a12' }, { g: '5', name: '五年級', cover: '5a12' }];
+// 同一年級分上、下學期顯示：id 第二個字母 a 是上學期，b 是下學期
+const TERMS = [['a', '上學期'], ['b', '下學期']];
 const of = g => LESSONS.filter(l => l.id[0] === g), home = document.querySelector('#home');
 const show = () => {
   const now = GRADES.find(x => x.g === location.hash.slice(1));
   home.innerHTML = now ? `<a class="back" href="#">‹ 換年級</a><h1>${now.name}，今天想學哪一課？</h1><p class="lede">想練生字、讀懂課文，選基礎版。想多讀文章、寫句子，選進階版。</p>
-  <div class="cards">${of(now.g).map(l => `<section class="block"><img src="${l.id}/cover.svg" alt=""><div class="in"><p class="mu">${l.no}</p><h2>${l.title}</h2><p>${l.intro}</p><div class="row"><a class="btn go" href="${l.id}/basic.html">基礎版</a><a class="btn" href="${l.id}/adv.html">進階版</a></div></div></section>`).join('')}</div>${now.soon ? `<p class="lede" style="margin-top:20px">${now.soon}</p>` : ''}`
+  ${TERMS.map(([t, name]) => [name, of(now.g).filter(l => l.id[1] === t)]).filter(x => x[1].length).map(([name, list], i, all) => `${all.length > 1 ? `<h2 class="term">${name}</h2>` : ''}<div class="cards">${list.map(l => `<section class="block"><img src="${l.id}/cover.svg" alt=""><div class="in"><p class="mu">${l.no}</p><h2>${l.title}</h2><p>${l.intro}</p><div class="row"><a class="btn go" href="${l.id}/basic.html">基礎版</a><a class="btn" href="${l.id}/adv.html">進階版</a></div></div></section>`).join('')}</div>`).join('')}${now.soon ? `<p class="lede" style="margin-top:20px">${now.soon}</p>` : ''}`
   : `<h1>你是幾年級？</h1><p class="lede">選好年級，再挑一課開始。</p>
   <div class="cards">${GRADES.map(x => `<a class="block grade" href="#${x.g}"><img src="${x.cover}/cover.svg" alt=""><div class="in"><h2>${x.name}</h2><p>現在有 ${of(x.g).length} 課</p></div></a>`).join('')}</div>`;
   scrollTo(0, 0);
