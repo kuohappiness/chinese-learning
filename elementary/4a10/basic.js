@@ -16,6 +16,7 @@ const learned = c => [1, 2, 3].every(l => rec(c)['l' + l]);
 const due = () => ALL.filter(c => rec(c).l2 && (rec(c).due || 0) <= today() && (rec(c).box || 0) < 3);
 const wrong = () => ALL.filter(c => rec(c).miss && !(rec(c).box > 0)).sort((a, b) => rec(b).miss - rec(a).miss);
 const readOk = () => READ.filter((_, i) => rec('r' + i).ok).length, famOk = f => !!rec('f-' + f.id).ok;
+const polyOk = p => !!rec('p-' + p.ch).ok, pairAll = LESSON.families.length + LESSON.poly.length, pairDone = () => LESSON.families.filter(famOk).length + LESSON.poly.filter(polyOk).length;
 const readDone = () => readOk() === READ.length && !!rec('order').ok;
 // 插圖依照課文順序變化，所以前一組完成，才會出現下一組的來賓
 const stage = () => { let n = 0; for (const g of GROUPS) { if (!groupDone(g)) return n; n++; } return readDone() ? 5 : 4; };
@@ -25,10 +26,10 @@ let R = null, T = null, look = 0, mapOpen = false, tab = '';
 const G = id => GROUPS.find(g => g.id === id), route = () => location.hash.slice(1) || 'today';
 const link = (h, t, sm = '', ok) => `<a href="#${h}" class="${route() === h ? 'on' : ''}"${route() === h ? ' aria-current="page"' : ''}>${t}${sm ? `<small class="${ok ? 'ok' : ''}">${sm}</small>` : ''}</a>`;
 const map = () => {
-  const d = due().length, bad = wrong().length, fam = LESSON.families.filter(famOk).length;
+  const d = due().length, bad = wrong().length, fam = pairDone();
   $('#map').innerHTML = `<button id="menu" aria-expanded="${mapOpen}">目錄</button><div class="brand">國語學習網<small>${UI.grade}　${UI.title}</small></div><div class="in">
   ${link('today', '今天')}<h4>學生字</h4>${GROUPS.map(g => { const n = g.ids.filter(learned).length; return link('g-' + g.id, g.name, `${n}/${g.ids.length}`, n === g.ids.length); }).join('')}
-  <h4>比一比</h4>${link('family', '長得很像的字', `${fam}/${LESSON.families.length}`, fam === LESSON.families.length)}
+  <h4>比一比</h4>${link('family', '形近字和多音字', `${fam}/${pairAll}`, fam === pairAll)}
   <h4>讀懂課文</h4>${link('story', UI.flow, rec('order').ok ? '完成' : '', 1)}${link('read', '想一想', `${readOk()}/${READ.length}`, readOk() === READ.length)}
   <h4>複習</h4>${link('review', '到期複習', d ? d + ' 個字' : '')}${link('wrong', '錯題本', bad ? bad + ' 個字' : '')}${link('write', '筆順練習')}${link('parent', '給家長和老師')}</div>`;
   $('#map').classList.toggle('open', mapOpen);
@@ -57,9 +58,9 @@ const V = {
   },
   family() {
     const n = LESSON.families.length, i = Math.min(look, n), f = LESSON.families[i];
-    return `<h1>長得很像的字</h1><p class="lede">先找出不同的部分，再記讀音和造詞。</p><div class="chips kai">${LESSON.families.map((f, k) => `<button data-look="${k}" class="${k === i ? 'on' : ''}">${f.items[0][0]}</button>`).join('')}<button data-look="${n}" class="txt ${i === n ? 'on' : ''}">多音字</button></div>
+    return `<h1>${f ? '長得很像的字' : '多音字'}</h1><p class="lede">${f ? '先找出不同的部分，再記讀音和造詞。' : '同一個字，意思不同，讀音就不同。'}</p><div class="chips kai">${LESSON.families.map((f, k) => `<button data-look="${k}" class="${k === i ? 'on' : ''}">${f.items[0][0]}</button>`).join('')}<button data-look="${n}" class="txt ${i === n ? 'on' : ''}">多音字</button></div>
     ${f ? `<div class="block"><h2>都有「${f.same}」</h2><table><thead><tr><th>字</th><th>不同的部分</th><th>讀音</th><th>造詞</th></tr></thead><tbody>${f.items.map(x => `<tr><td class="c kai">${x[0]}</td><td class="p">${x[2]}</td><td class="nb">${x[1]}</td><td>${x.slice(3).join('、')}</td></tr>`).join('')}</tbody></table></div><button class="go" data-start="f" data-g="${f.id}">練習這一組${famOk(f) ? '（已完成）' : ''}</button>`
-    : LESSON.poly.map(p => `<div class="block"><h2>「${p.ch}」有兩個讀音</h2><table><thead><tr><th>讀音</th><th>意思</th><th>造詞</th></tr></thead><tbody>${p.rows.map(r => `<tr><td class="zy nb">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p style="margin:14px 0 0">${p.note}</p></div>`).join('')}`;
+    : LESSON.poly.map(p => `<div class="block"><h2>「${p.ch}」有兩個讀音</h2><table><thead><tr><th>讀音</th><th>意思</th><th>造詞</th></tr></thead><tbody>${p.rows.map(r => `<tr><td class="zy nb">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p style="margin:14px 0">${p.note}</p><button class="go" data-start="p" data-g="${p.ch}">練習「${p.ch}」${polyOk(p) ? '（已完成）' : ''}</button></div>`).join('')}`;
   },
   story() {
     const done = !!rec('order').ok;
@@ -78,7 +79,7 @@ const V = {
   },
   parent() {
     return `<h1>給家長和老師</h1><div class="block"><h2>學習進度</h2><table><thead><tr><th>主題</th><th>認得</th><th>寫字</th><th>會用</th></tr></thead><tbody>${GROUPS.map(g => `<tr><td>${g.name}</td>${[1, 2, 3].map(l => `<td>${lvDone(g, l)}/${g.ids.length}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <p style="margin:14px 0 0">形近字完成 ${LESSON.families.filter(famOk).length} / ${LESSON.families.length} 組，讀懂課文答對 ${readOk()} / ${READ.length} 題，課文順序${rec('order').ok ? '已完成' : '還沒完成'}。</p></div>
+    <p style="margin:14px 0 0">形近字完成 ${LESSON.families.filter(famOk).length} / ${LESSON.families.length} 組，多音字完成 ${LESSON.poly.filter(polyOk).length} / ${LESSON.poly.length} 個，讀懂課文答對 ${readOk()} / ${READ.length} 題，課文順序${rec('order').ok ? '已完成' : '還沒完成'}。</p></div>
     <div class="block"><h2>寫字怎麼判斷</h2><p>系統一筆一筆檢查位置、方向和筆順。寫錯兩筆以內算通過；同一筆錯三次會出現提示。</p><p style="margin:0">字寫得端不端正看不出來，請偶爾看看他寫在本子上的字。</p></div>
     <div class="block"><h2>內容來源</h2><p style="margin:0">生字、部首、筆畫、形近字和課文結構依老師提供的${UI.book}。例句、記法和閱讀題是自編的。課文全文沒有放進來，請搭配課本使用。</p></div>
     <div class="block"><h2>重新開始</h2><div class="row"><button id="rs">清除所有進度</button><button id="rs2" hidden>確定清除</button></div></div>
@@ -107,6 +108,7 @@ const start = (m, g) => {
   if (m === 'o') q = ['order'];
   else if (m === 'r') q = [0, 1, 2, 3, 4].map(i => 'r' + (+g * 5 + i));
   else if (m === 'f') q = shuffle(LESSON.families.find(f => f.id === g).items.map(x => x[0]));
+  else if (m === 'p') q = shuffle(LESSON.polyQuiz[g].map((_, i) => 'p' + i));
   else if (m === 'v') q = shuffle(due()).slice(0, 5);
   else if (m === 'w') q = wrong().slice(0, 5);
   else q = shuffle(G(g).ids);
@@ -120,7 +122,7 @@ const choices = (o, right, cls = '') => { T.right = right; return `<div class="o
 const fourZy = it => { const o = [it.zy, ...it.zx], b = it.zy.replace(/[˙ˊˇˋ]/g, ''); for (const t of shuffle(['', 'ˊ', 'ˇ', 'ˋ'])) if (o.length < 4 && !o.includes(b + t)) o.push(b + t); return o; };
 const ask = () => {
   const { k, again } = R.q[R.i], g = '123'.includes(R.m) ? G(R.g) : null; T = { k, tries: 0, step: 0 };
-  const title = g ? g.name : { r: '想一想', v: '到期複習', w: '錯題本', f: '長得很像的字', o: UI.flow }[R.m];
+  const title = g ? g.name : { r: '想一想', v: '到期複習', w: '錯題本', f: '長得很像的字', p: '多音字', o: UI.flow }[R.m];
   let h;
   if (R.m === 'o') { T.kind = 'order'; T.pick = []; T.left = shuffle(ORDER); h = '<div id="ord"></div>'; }
   else if (R.m === 'r') { const x = T.r = READ[+k.slice(1)]; T.kind = 'read'; h = `<p class="sent">${x.q}</p>${choices(shuffle(x.o), x.o[0])}`; }
@@ -128,6 +130,9 @@ const ask = () => {
     const f = LESSON.families.find(f => f.id === R.g), x = f.items.find(i => i[0] === k), word = shuffle(x.slice(3))[0]; T.f = x; T.kind = 'fam';
     const o = shuffle([k, ...shuffle(f.items.map(i => i[0]).filter(c => c !== k)).slice(0, 3)]);
     h = `<p class="ask">哪一個字才對？</p><p class="big kai">${mark(word, k, x[1])}</p>${choices(o, k, 'n kai')}`; T.word = word;
+  } else if (R.m === 'p') {
+    const p = LESSON.poly.find(p => p.ch === R.g), [i, s] = LESSON.polyQuiz[R.g][+k.slice(1)], word = s.match(/\[(.+?)\]/)[1]; T.kind = 'poly'; T.p = { ch: p.ch, word, row: p.rows[i] };
+    h = `<p class="ask">句子裡的「${p.ch}」怎麼唸？</p><p class="sent">${s.replace(/\[(.+?)\]/, (_, w) => mark(w, p.ch, p.ch))}</p>${choices(p.rows.map(r => r[0]), p.rows[i][0], 'two')}`;
   } else {
     const it = T.it = IT[k];
     T.kind = R.m === '1' ? (R.i % 2 ? 'zy' : 'ch') : R.m === '3' ? 'use' : 'write';
@@ -165,10 +170,10 @@ const settle = ok => {
   if (T.done) return; T.done = true; const { k } = T, o = R.q[R.i], m = (rec(k).miss || 0) + 1;
   if (R.m === 'r') put(k, ok ? { ok: 1 } : { miss: m });
   else if (R.m === 'v' || R.m === 'w') { const b = rec(k).box || 0; put(k, ok ? { l2: 1, box: b + 1, due: today() + [3, 7, 999][Math.min(b, 2)] } : { box: 0, due: today() + 1, miss: m }); }
-  else if (R.m !== 'f') put(k, ok ? { ['l' + R.m]: 1, ...(R.m === '2' && !rec(k).l2 ? { box: 0, due: today() + 1 } : {}) } : { miss: m });
+  else if (R.m !== 'f' && R.m !== 'p') put(k, ok ? { ['l' + R.m]: 1, ...(R.m === '2' && !rec(k).l2 ? { box: 0, due: today() + 1 } : {}) } : { miss: m });
   if (ok) R.ok.push(k); else if (!o.again) R.q.push({ k, again: 1 });
 };
-const why = () => T.r ? T.r.w : T.f ? `「${T.word}」的「${T.f[0]}」唸${T.f[1]}，不同的部分是「${T.f[2]}」。` : info(T.it, T.kind === 'use');
+const why = () => T.r ? T.r.w : T.p ? `「${T.p.word}」的「${T.p.ch}」唸${T.p.row[0]}，意思是：${T.p.row[1]}。` : T.f ? `「${T.word}」的「${T.f[0]}」唸${T.f[1]}，不同的部分是「${T.f[2]}」。` : info(T.it, T.kind === 'use');
 const readAloud = () => T.it ? Voice.button(speak(T.it)) : '';
 const answer = (v, el) => {
   if (T.done) return; const btns = [...el.closest('.ops').querySelectorAll('button')];
@@ -178,18 +183,19 @@ const answer = (v, el) => {
     const ok = !T.tries; settle(ok); return note(true, ok ? '答對了' : '這次對了，等一下再練一次', why(), NEXT + readAloud());
   }
   T.tries++; el.classList.add('bad'); el.disabled = true;
-  if (T.tries > 1) { btns.forEach(b => { b.disabled = true; if (b.dataset.op === T.right) b.classList.add('right'); }); settle(false); return note(false, `答案是「${T.right}」，等一下再練一次`, why(), NEXT + readAloud()); }
+  if (T.tries > 1 || T.p) { btns.forEach(b => { b.disabled = true; if (b.dataset.op === T.right) b.classList.add('right'); }); settle(false); return note(false, `答案是「${T.right}」，等一下再練一次`, why(), NEXT + readAloud()); }
   if (T.step) { $('#f2').innerHTML = '<div class="fb"><b>再找一次</b><p>把每一句放回課文裡，看哪一句最能回答問題。</p></div>'; return; }
   note(false, '再想一下', T.r ? T.r.h : T.f ? `這個詞要用的字，不同的部分是「${T.f[2]}」。` : T.kind === 'use' ? `這裡要的意思是「${T.it.mean}」。` : T.it.hint);
 };
 const finish = () => {
   const u = [...new Set(R.ok)]; Voice.stop();
   if (R.m === 'f' && u.length === R.n) put('f-' + R.g, { ok: 1 });
+  if (R.m === 'p' && u.length === R.n) put('p-' + R.g, { ok: 1 });
   map(); const g = '123'.includes(R.m) ? G(R.g) : null, l = +R.m, more = g && !passed(g, l), to = g && (more ? l : [1, 2, 3].find(x => x > l && !passed(g, x)) || 0), whole = g && groupDone(g);
   const words = '123vwf'.includes(R.m) && u.length ? `<p class="kai" style="font-size:30px;margin:8px 0 0">${u.map(k => R.m === '3' ? IT[k].word : k).join('　')}</p>` : '';
   const seen = whole && GROUPS.slice(0, GROUPS.indexOf(g) + 1).every(groupDone) || R.m === 'r' && stage() === 5 || R.m === 'o' && stage() === 5;
   $('#view').innerHTML = `<h1>${whole ? '這一組學完了' : '這一段做完了'}</h1>${seen ? `${lessonScene(stage())}<p class="cap">${stage() === 5 ? UI.all : GROUPS[stage() - 1].done + '。'}</p>` : ''}<div class="block"><p style="font-size:24px;margin:0">${R.m === 'o' ? '六件事都排好了。' : `${R.n} 題，學會 ${u.length} 題。`}</p>${words}${R.m === '3' && u.length ? '<p style="margin:14px 0 0">挑一個詞，用自己的話說一句給旁邊的人聽。</p>' : ''}</div>
-  <div class="row">${to ? `<button class="go" data-start="${to}" data-g="${g.id}">${more ? '再練這一步' : `下一步：${LV[to]}`}</button>` : ''}${R.m === 'f' ? '<button class="go" data-open="family">再選一組</button>' : ''}${R.m === 'o' ? '<button class="go" data-open="read">去想一想</button>' : ''}<button class="${to || R.m === 'f' || R.m === 'o' ? '' : 'go'}" data-open="today">回到今天</button></div>`;
+  <div class="row">${to ? `<button class="go" data-start="${to}" data-g="${g.id}">${more ? '再練這一步' : `下一步：${LV[to]}`}</button>` : ''}${R.m === 'f' ? '<button class="go" data-open="family">再選一組</button>' : ''}${R.m === 'p' ? `<button class="go" data-look="${LESSON.families.length}">回到多音字</button>` : ''}${R.m === 'o' ? '<button class="go" data-open="read">去想一想</button>' : ''}<button class="${to || R.m === 'p' || R.m === 'f' || R.m === 'o' ? '' : 'go'}" data-open="today">回到今天</button></div>`;
   R = { over: 1 };
 };
 

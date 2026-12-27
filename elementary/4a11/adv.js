@@ -26,7 +26,7 @@ const map = () => {
   const a = lv === 'a', c = SETS.filter(s => s.lv === lv), m = missed().length + (a ? need().length : 0), g = WN.filter(x => good('k' + x)).length;
   $('#map').innerHTML = `<button id="menu" aria-expanded="${open}">目錄</button><div class="brand">國語學習網<small>進階版　${UI.grade}</small></div>
   <div class="lv" role="group" aria-label="路線"><button data-lv="a" aria-pressed="${a}">一般</button><button data-lv="c" aria-pressed="${!a}">挑戰</button></div><div class="in">
-  ${link('home', '開始')}${a ? `<h4>字詞</h4>${link('words', '先測再學', `${g}/${WN.length}`, g === WN.length)}${c.slice(0, 2).map(setLink).join('')}<h4>閱讀</h4>${c.slice(2).map(setLink).join('')}` : `<h4>句子</h4>${setLink(c[0])}<h4>閱讀</h4>${c.slice(1, 4).map(setLink).join('')}<h4>綜合</h4>${setLink(c[4])}`}
+  ${link('home', '開始')}${a ? `<h4>字詞</h4>${link('words', '先測再學', `${g}/${WN.length}`, g === WN.length)}${c.slice(0, 3).map(setLink).join('')}<h4>閱讀</h4>${c.slice(3).map(setLink).join('')}` : `<h4>句子</h4>${setLink(c[0])}<h4>閱讀</h4>${c.slice(1, 4).map(setLink).join('')}<h4>綜合</h4>${c.slice(4).map(setLink).join('')}`}
   <h4>寫作</h4>${link('compose', '寫句子', `${wrote()}/${WRITE.length}`, wrote() === WRITE.length)}<h4>整理</h4>${link('miss', '錯題', m ? m + ' 題' : '')}${link('record', '學習紀錄')}</div>`;
   $('#map').classList.toggle('open', open);
 };
