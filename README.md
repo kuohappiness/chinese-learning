@@ -5,7 +5,7 @@
 | `junior/` | 國中版 基礎版（二上第 7 到 10 課） |
 | `junior/adv/` | 國中版 進階版（一般、挑戰）。手寫辨識的 hw 檔共用上一層的，兩版要一起更新 |
 | `elementary/` | 國小版。`index.html` 是選課頁，每課一個資料夾（`4a12` 四上第 12 課、`5a12` 五上第 12 課），裡面有 `basic.html` 基礎版和 `adv.html` 進階版 |
-| `search.js` | 關鍵字搜尋框，各版共用。國中版的搜尋內容寫在各自的 `app.js`；國小版在 `elementary/find.js`，第一次搜尋時才讀各課的 `lesson.js` 和 `read.js`，新增課程只要加進 `elementary/index.html` 的 LESSONS 就搜尋得到 |
+| `search.js` | 關鍵字搜尋框，各版共用。國中版的搜尋內容寫在各自的 `app.js`；國小版在 `elementary/find.js`，第一次搜尋時才讀各課的 `lesson.js`、`read.js` 和進階版的 `bank.js`，新增課程只要加進 `elementary/index.html` 的 LESSONS 就搜尋得到 |
 | `firestore-chinese.rules` | 要加進 Firestore 的一段規則。Firebase 專案和其他網站共用，只能加這一段，不要整份覆蓋 |
 
 分頁小圖示：國中版「文」在 `junior/icon/`，國小版「語」在 `elementary/icon/`。國小版新增課程頁面時，`<head>` 要一起放那三行圖示連結。
