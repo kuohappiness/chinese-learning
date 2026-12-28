@@ -166,7 +166,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('tap')) { e.preventDefault(); e.target.click(); } });
 addEventListener('hashchange', () => { open = false; Voice.stop(); scrollTo(0, 0); render(); });
 /* 改版重新載入時，保留做到一半的題目和還沒存的句子 */
-const hot = window.claude?.hot, boot = d => { render(); if (d?.R?.q) { R = d.R; ask(); } for (const [id, t] of Object.entries(d?.text || {})) { const el = document.getElementById(id); if (el) el.value = t; } };
+const hot = window.claude?.hot, boot = d => { render(); const f = Object.hasOwn(Q, Find.id) && Q[Find.id].set; if (d?.R?.q) { R = d.R; ask(); } else if (f && f.id === route()) { R = { m: 'set', id: f.id, q: [Find.id], i: 0, ok: 0, name: f.name }; ask(); } for (const [id, t] of Object.entries(d?.text || {})) { const el = document.getElementById(id); if (el) el.value = t; } };
 hot?.snapshot?.(() => ({ R, text: Object.fromEntries([...document.querySelectorAll('textarea')].map(t => [t.id, t.value])) }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }
