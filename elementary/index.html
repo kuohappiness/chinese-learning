@@ -19,7 +19,8 @@ body{background:color-mix(in srgb,var(--hl) 22%,var(--bg))}
 #acct .acct{margin:0 0 24px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
 </style>
 </head><body>
-<main class="home"><div id="acct"></div><div id="home"></div></main>
+<main class="home"><div id="acct"></div><div id="find"></div><div id="home"></div></main>
+<script src="../search.js"></script><script src="find.js"></script>
 <script>
 {
 // 加新課：在這裡加一行，順序就是畫面上的順序。id 是資料夾名稱，第一個數字是年級。
@@ -108,6 +109,7 @@ const show = () => {
   scrollTo(0, 0);
 };
 addEventListener('hashchange', show); show();
+findLessons(document.querySelector('#find'), LESSONS);
 }
 </script>
 <script>window.SITE={"id": "elementary", "cover": "5a12/cover.svg", "label": "國小國語", "keys": ["gy*"], "scripts": []}</script>

@@ -223,7 +223,7 @@ document.addEventListener('click', e => {
   if (b.id === 'rs') { $('#rs2').hidden = false; return; }
   if (b.id === 'rs2') { store.clear(); render(); }
 });
-const hot = window.claude?.hot, boot = d => { if (d?.R?.q && !d.R.over) { R = d.R; show(); } else { look = d?.look || 0; render(); } };
+const hot = window.claude?.hot, boot = d => { if (d?.R?.q && !d.R.over) { R = d.R; show(); } else if (READ[Find.q]) { R = { m: 'r', g: Math.floor(Find.q / 5), q: [{ k: 'r' + Find.q }], i: 0, ok: [], n: 1 }; show(); } else { look = d?.look || Find.look; render(); } };
 hot?.snapshot?.(() => ({ R, look }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }

@@ -28,7 +28,7 @@ const LS=()=>LESSONS.find(l=>l.id==D.meta.lesson)||LESSONS[0],lv=()=>D.meta.lv==
 const SETS=()=>BANK[LS().id]||[],SET=id=>SETS().find(s=>s.id==id),WD=()=>ALLW[LS().id],QS=()=>ALLQ[LS().id],WN=()=>Object.keys(WD()).map(Number);
 const rec=k=>D[LS().id].items[k],put=(k,ok)=>{const id=LS().id;D[id].items[k]={ok:ok?1:0,t:Date.now()};save(id)};
 const good=k=>rec(k)?.ok===1,bad=k=>rec(k)?.ok===0;
-let R=null,T=null,open=false;
+let R=null,T=null,open=false,findBox=null;
 const route=()=>location.hash.slice(1)||'home';
 const tested=()=>WN().filter(n=>rec('k'+n)),need=()=>WN().filter(n=>bad('k'+n)),missed=()=>Object.keys(QS()).filter(k=>bad(k)&&QS()[k].set.lv==lv());
 const cnt=s=>s.q.filter(q=>good(q.id)).length;
@@ -39,7 +39,7 @@ const map=()=>{const a=lv()=='a',L=LS(),c=SETS().filter(s=>s.lv==lv()),m=missed(
 $('#map').innerHTML=`<button id="menu" aria-expanded="${open}">目錄</button><div class="brand">國文學習網<small>進階版　${L.book}</small><select id="lesson" aria-label="選課">${LESSONS.map(l=>`<option value="${l.id}" ${l==L?'selected':''}>${lname(l)}</option>`).join('')}</select></div>
 <div class="lv" role="group" aria-label="路線"><button data-lv="a" aria-pressed="${a}">一般</button><button data-lv="c" aria-pressed="${!a}">挑戰</button></div><div class="in">
 ${link('home','開始')}${grp.map(g=>`<h4>${g}</h4>${g=='字詞'&&a?link('words','先測再學',`${WN().filter(n=>good('k'+n)).length}/${N()}`):''}${c.filter(s=>s.g==g).map(setLink).join('')}`).join('')}
-<h4>整理</h4>${link('miss','錯題',m?m+' 題':'')}${link('record','學習紀錄')}</div>`;$('#map').classList.toggle('open',open)};
+<h4>整理</h4>${link('miss','錯題',m?m+' 題':'')}${link('record','學習紀錄')}</div>`;$('#map').classList.toggle('open',open);if(findBox)findBox.hidden=!!R};
 const card=(h,p,b)=>`<div class="block"><h2>${h}</h2><p>${p}</p>${b}</div>`;
 const V={
 home(){const a=lv()=='a',list=SETS().filter(s=>s.lv==lv()),nx=list.find(s=>s.q.some(q=>!rec(q.id)));
@@ -117,5 +117,13 @@ if('undo'in d){T.st.pop();return T.draw()}if('clear'in d){T.st=[];return T.draw(
 if('over'in d){put(T.k,true);R.ok++;b.closest('.row').innerHTML=NEXT;$('.fb').classList.add('ok');$('.fb>b').textContent='已改成「會了」'}});
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList?.contains('tap')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{if(e.target.id=='lesson'){setMeta({lesson:e.target.value});open=false;route()=='home'?render():location.hash='home'}});
+/* 關鍵字搜尋（搜尋框在 ../../search.js）：一次找所有的課。練習時先收起來。題目的選項照字的順序排，才看不出哪個是答案 */
+if(window.SearchBox){findBox=document.createElement('div');$('#view').before(findBox);
+SearchBox({box:findBox,hint:'搜尋題目、文章',kinds:[['q','題目'],['p','文章']],
+rows:()=>LESSONS.flatMap(L=>(BANK[L.id]||[]).flatMap(s=>{const w=`${L.book}${L.no}　${L.title}　${s.name}（${s.lv=='c'?'挑戰':'一般'}）`,at={w,l:L.id,s:s.id};
+return[...(s.P||[]).map((p,i)=>({k:'p',t:p.t,x:p.sent.map(x=>x.replace('|','')).join(''),i,...at})),...s.q.map(q=>({k:'q',t:q.q,x:q.o.map(o=>o[0]).sort().join('／'),id:q.id,...at}))]})),
+go:r=>{if(r.l!=LS().id)setMeta({lesson:r.l});if(route()!=r.s)history.pushState(null,'','#'+r.s);open=false;render();scrollTo(0,0);
+if(r.k=='q'){R={m:'set',id:r.s,q:[r.id],i:0,ok:0,name:SET(r.s).name};ask()}else document.querySelectorAll('.txt')[r.i]?.scrollIntoView()}})}
+
 addEventListener('hashchange',()=>{open=false;scrollTo(0,0);render()});render();
 }

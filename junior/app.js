@@ -88,7 +88,7 @@ const mark=(it,h)=>it.word.replace(it.ch,`<em>${h}</em>`);
 const padHTML='<div id="pad"><canvas width="600" height="600" aria-label="手寫區"></canvas></div>';
 
 /* ---- 目錄 ---- */
-let R=null,T=null,look=0,mapOpen=false;
+let R=null,T=null,look=0,mapOpen=false,findBox=null;
 const route=()=>location.hash.slice(1)||'today';
 const link=(h,t,sm='',ok)=>`<a href="#${h}" class="${route()==h?'on':''}">${t}${sm?`<small class="${ok?'ok':''}">${sm}</small>`:''}</a>`;
 const map=()=>{const L=LS(),d=due().length,w=wrong().length,r=readOk(L.rids),name=l=>`${l.no}　${l.title}`;
@@ -97,7 +97,7 @@ const map=()=>{const L=LS(),d=due().length,w=wrong().length,r=readOk(L.rids),nam
 <div class="in">${link('today','今天')}<h4>學字</h4>${L.groups.map(g=>{const n=g.ids.filter(known).length,a=g.ids.length;return link('g-'+g.id,g.name,`${n}/${a}`,n==a)}).join('')}
 <h4>讀懂</h4>${link('read',L.read.name,`${r}/${L.rids.length}`,r==L.rids.length)}${L.more?link('more','詞語加強',`${readOk(L.mids)}/${L.mids.length}`,readOk(L.mids)==L.mids.length):''}
 <h4>複習</h4>${link('review','到期複習',d?d+' 個字':'')}${link('wrong','錯題本',w?w+' 個字':'')}${link('write','手寫練習')}${link('parent','給家長')}</div>`;
-  $('#map').classList.toggle('open',mapOpen)};
+  $('#map').classList.toggle('open',mapOpen);if(findBox)findBox.hidden=!!R};
 const stepbar=(g,on)=>`<div class="steps">${[0,...steps(g)].map(l=>{const ok=l&&passed(g,l);
   return`<button data-step="${l}" data-g="${g.id}" class="${on==l?'on':ok?'done':''}" ${on==l?'aria-current="step"':''}>${ok&&on!=l?'✓ ':''}${STEP[l]}</button>`}).join('')}</div>`;
 
@@ -252,6 +252,17 @@ const finish=()=>{const u=[...new Set(R.ok)];if(!R.fin){R.fin=1;setMeta({rounds:
   map();const g=R.g!=null&&!quiz()?G(R.g):null,l=+R.m,more=g&&!passed(g,l),rest=rounds()>=REST,to=g&&(more?l:steps(g).find(x=>x>l)||0);
   $('#view').innerHTML=`<h1>這一回做完了</h1><div class="block"><p style="font-size:24px;margin:0">${R.n} 題，答對 ${u.length} 題。</p>${!quiz()&&u.length?`<p class="kai" style="font-size:26px;margin:8px 0 0">${u.map(k=>R.m=='3'?IT[k].word:IT[k].ch).join('　')}</p>`:''}${R.m=='3'&&u.length?'<p style="margin:14px 0 0">挑一個詞，用自己的話說一句給旁邊的人聽。</p>':''}</div>${rest?`<p>今天已經做了 ${rounds()} 回，可以休息了。</p>`:''}
 <div class="row">${to?`<button class="${rest?'':'go'}" data-start="${to}" data-g="${g.id}">${more?'把剩下的字做完':`下一步：${STEP[to]}`}</button>`:''}<button class="${rest||!to?'go':''}" data-home>回到今天</button></div>`};
+
+/* ---- 關鍵字搜尋（搜尋框在 ../search.js）：一次找所有的課。練習時先收起來。
+   題目的選項照字的順序排，才看不出哪個是答案 ---- */
+const jump=(l,h,then)=>{hush();mapOpen=false;if(l!=LS().id)setMeta({lesson:l});if(route()!=h)history.pushState(null,'','#'+h);then();scrollTo(0,0)};
+if(window.SearchBox){findBox=document.createElement('div');$('#view').before(findBox);
+  SearchBox({box:findBox,hint:'搜尋字詞、課文、題目',kinds:[['w','字詞'],['s','課文'],['q','題目']],
+    rows:()=>LESSONS.flatMap(L=>{const at=`${L.book}${L.no}　${L.title}`,qs=(ids,r,name)=>ids.map((k,i)=>({k:'q',t:RD[k].q,x:[...RD[k].o].sort().join('／'),w:`${at}　${name}`,l:L.id,r,id:k}));
+      return[...L.groups.flatMap(g=>g.ids.map((k,i)=>{const it=IT[k];return{k:'w',t:`${it.word}　${it.ch} ${it.zy}`,x:`${it.mean}。${it.sent.replace('＿＿',it.word)}　${it.hint}`,w:`${at}　${g.name}`,l:L.id,g:g.id,i}})),
+        ...L.read.stages.map((s,i)=>({k:'s',t:s.name,x:`${s.say}課文：「${s.quote}」`,w:`${at}　${L.read.name}`,l:L.id,i})),
+        ...qs(L.rids,'read',L.read.name),...qs(L.mids,'more','詞語加強')]}),
+    go:r=>r.k=='q'?jump(r.l,r.r,()=>{R={m:r.r=='read'?'r':'m',g:0,q:[{k:r.id}],i:0,ok:[],n:1,fin:1};show()}):jump(r.l,r.k=='w'?'g-'+r.g:'read',()=>{look=r.i;render()})})}
 
 /* ---- 事件 ---- */
 const go=h=>{hush();look=0;mapOpen=false;if(route()==h)render();else location.hash=h;scrollTo(0,0)};

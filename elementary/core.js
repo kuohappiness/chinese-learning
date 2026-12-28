@@ -4,6 +4,9 @@ const shuffle = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Ma
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 
+/* 從首頁的搜尋結果進來：網址的 ?look= 是第幾個字（或第幾組），?q= 是「想一想」的第幾題，都從 0 開始 */
+const Find = (p => ({ look: +p.get('look') || 0, q: p.has('q') ? +p.get('q') : -1 }))(new URLSearchParams(location.search));
+
 /* 進度：先存在這台裝置，登入後由 google.js 同步到帳號。每一題各取較新的一筆。key 同時是雲端紀錄裡的名稱，不要改。 */
 function makeStore(key, onRemote) {
   const clean = x => ({ reset: +x?.reset || 0, items: { ...x?.items } });
