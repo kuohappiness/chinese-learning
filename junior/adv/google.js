@@ -12,6 +12,31 @@
   const el=(t,p,...kids)=>{const e=Object.assign(document.createElement(t),p);e.append(...kids);return e};
   let user=null,ready=false,err=null,auth,A,started=false;
 
+  /* ---------- iPhone、iPad 的登入 ----------
+     Firebase 的登入視窗在 iPhone、iPad 會失敗，所以比照歷史、數學學習網：同一頁前往 Google，登入後帶著 id_token 回來。
+     不管從哪一頁登入，都先回到網站最上層（ROOT），再由那裡的 index.html 轉回原本的頁面，
+     所以 Google Cloud「OAuth 2.0 用戶端」的「已授權的重新導向 URI」只要登記 ROOT 一個。 */
+  const UA=navigator.userAgent, IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1), TRIP='chinese-oauth';
+  const ROOT=document.currentScript.src.replace(/(junior|elementary)\/(adv\/)?google\.js.*$/,'');
+  function goGoogle(){
+    const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''), o={state:rnd(),nonce:rnd(),to:location.href};
+    try{ localStorage.setItem(TRIP,JSON.stringify(o)); }catch(e){ render('這個瀏覽器不能存資料，請關掉私密瀏覽再試一次。'); return; }
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:window.FIREBASE_CONFIG.googleClientId,redirect_uri:ROOT,
+      response_type:'id_token',scope:'openid email profile',nonce:o.nonce,state:o.state,prompt:'select_account'}));
+  }
+  // 從 Google 回來：先把 token 從網址拿掉、換回原本的 #頁面，再核對是不是這台裝置剛才送出的登入
+  const back=(()=>{
+    const q=new URLSearchParams(location.hash.slice(1)); if(!q.has('state')||!(q.has('id_token')||q.has('error'))) return null;
+    let o={}, hash=''; try{ o=JSON.parse(localStorage.getItem(TRIP))||{}; localStorage.removeItem(TRIP); hash=new URL(o.to).hash; }catch(e){}
+    history.replaceState(null,'',location.pathname+location.search+hash);
+    if(!o.state||q.get('state')!==o.state) return {error:'state-mismatch'};
+    if(q.has('error')) return {error:q.get('error')};
+    try{ const c=JSON.parse(atob(q.get('id_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+      return c.nonce===o.nonce?{token:q.get('id_token')}:{error:'nonce-mismatch'}; }catch(e){ return {error:'bad-token'}; }
+  })();
+  let bad=back&&back.error;
+  const failText=c=>c==='access_denied'?'還沒有登入，請再按一次。':`登入失敗（${c||'請再試一次'}）。如果是從 LINE 或 FB 開啟，請改用 Safari 或 Chrome。`;
+
   /* ---------- 登入畫面 ---------- */
   const btn=el('button',{type:'button',className:'go',disabled:true,textContent:'用 Google 登入'}),status=el('p',{className:'gate-s'});
   status.setAttribute('role','status');
@@ -89,9 +114,10 @@
   (async()=>{try{
     const[{initializeApp},a,F]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));A=a;
     const app=initializeApp(window.FIREBASE_CONFIG),db=F.getFirestore(app);auth=A.getAuth(app);
-    btn.onclick=async()=>{const p=new A.GoogleAuthProvider;p.setCustomParameters({prompt:'select_account'});
+    btn.onclick=async()=>{if(IOS)return goGoogle();const p=new A.GoogleAuthProvider;p.setCustomParameters({prompt:'select_account'});
       try{await A.signInWithPopup(auth,p)}catch(e){const c=e?.code||'';if(c=='auth/popup-closed-by-user'||c=='auth/cancelled-popup-request')return;
-        render(c=='auth/popup-blocked'?'登入視窗被瀏覽器擋住了，請允許彈出式視窗再試一次。':c=='auth/unauthorized-domain'?'這個網址還沒加入 Firebase 的授權網域，請通知家長。':`登入失敗（${c||'請再試一次'}）。如果是從 LINE 或 FB 開啟，請改用 Safari 或 Chrome。`)}};
-    A.onAuthStateChanged(auth,u=>{ready=true;err=null;u?.providerData.some(p=>p.providerId=='google.com')?enter(F,db,u):leave()})
+        render(c=='auth/popup-blocked'?'登入視窗被瀏覽器擋住了，請允許彈出式視窗再試一次。':c=='auth/unauthorized-domain'?'這個網址還沒加入 Firebase 的授權網域，請通知家長。':failText(c))}};
+    if(back?.token)try{await A.signInWithCredential(auth,A.GoogleAuthProvider.credential(back.token))}catch(e){bad=e?.code||'unknown'}
+    A.onAuthStateChanged(auth,u=>{ready=true;err=null;u?.providerData.some(p=>p.providerId=='google.com')?enter(F,db,u):leave();if(bad){if(!user)render(failText(bad));bad=null}})
   }catch(e){console.error(e);err=String(e?.code||e?.message||'unknown').slice(0,80);render()}})();
 })();

@@ -3,5 +3,10 @@
 <link rel="icon" href="junior/icon/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="junior/icon/favicon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="junior/icon/apple-touch-icon.png">
-<meta http-equiv="refresh" content="0;url=junior/"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<script>
+/* 平常直接到國中版。iPhone、iPad 登入時，Google 會帶著 #state=… 回到這一頁，再轉回原本登入的那一頁（見各版 google.js） */
+{ let to = 'junior/';
+  if (/[#&]state=/.test(location.hash)) try { const t = new URL(JSON.parse(localStorage.getItem('chinese-oauth')).to); if (t.href.startsWith(new URL('.', location.href).href)) to = t.pathname + t.search + location.hash; } catch {}
+  location.replace(to); }
+</script><noscript><meta http-equiv="refresh" content="0;url=junior/"></noscript><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body><p><a href="junior/">前往國文學習網（國中）</a></p></body></html>

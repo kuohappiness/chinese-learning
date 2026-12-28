@@ -12,6 +12,9 @@
 
 用 Google 帳號登入，練習紀錄存在 Firestore `chineseRecords/{uid}`，只有本人能讀寫。
 
+iPhone、iPad 登入會在同一頁前往 Google 再回來（其他裝置用彈出視窗），所以 `https://kuohappiness.github.io/chinese-learning/` 要登記在 Google Cloud「OAuth 2.0 用戶端」的「已授權的重新導向 URI」。
+國中、國小共用這一個網址，由最上層的 `index.html` 轉回原本的頁面。
+
 手寫辨識使用的資料集採 CC BY-NC-SA 4.0，僅供非商業使用，來源標示在網頁的「給家長」。標準筆畫資料的授權見 `junior/ARPHICPL.txt`。課文內容的著作權屬於原出版社及作者，僅供學生個人學習使用。
 
 國小版的筆順資料出自教育部《國字標準字體筆順學習網》，CC BY-NC-ND 3.0 TW，僅供非商業使用；筆順動畫使用 Hanzi Writer（MIT）。
